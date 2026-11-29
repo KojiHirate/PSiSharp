@@ -1,0 +1,83 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 520 340
+%%Title: PSiSharp Japanese text demo
+%%EndComments
+
+% このファイルは UTF-8 で保存されている。PsCli はファイルをバイト列のまま読むので、
+% 生の日本語は UTF-8 のバイト列になり、-UniJIS-UTF8-H のフォントで表示できる。
+% Shift_JIS / EUC-JP / JIS の行は 8 進・16 進表記でバイト列を直接書いている。
+
+0.97 0.96 0.92 setrgbcolor 0 0 520 340 rectfill
+
+/label {                 % (text) y -> -   欧文の説明ラベル
+  /y exch def
+  /Helvetica findfont 9 scalefont setfont
+  0.45 setgray 20 y moveto show
+} def
+
+% ---- 見出し（生の UTF-8） ----
+/GothicBBB-Medium-UniJIS-UTF8-H findfont 26 scalefont setfont
+0.15 0.2 0.45 setrgbcolor
+20 300 moveto (日本語テキストの表示) show
+
+% ---- 8 進表記（Shift_JIS） ----
+(Shift_JIS, octal escapes: \(\\223\\372\\226\\173\\214\\352 ...\)) 268 label
+/Ryumin-Light-RKSJ-H findfont 20 scalefont setfont
+0 setgray 20 245 moveto
+(\223\372\226\173\214\352\202\314\225\266\216\232\227\361) show          % 日本語の文字列
+
+% ---- 16 進表記（Shift_JIS、全角・半角カナ・ASCII 混在） ----
+(Shift_JIS, hex string: <82B182F182C982BF82CD 20 B1BADED7 ...>) 218 label
+/GothicBBB-Medium-RKSJ-H findfont 20 scalefont setfont
+0.6 0.1 0.1 setrgbcolor 20 195 moveto
+<82B182F182C982BF82CD 20 B1BADED7 20 48656C6C6F> show                  % こんにちは ｱｺﾞﾗ Hello
+
+% ---- EUC-JP / JIS (H) / UCS-2 ----
+(EUC-JP <C5ECB5FE>, JIS <456C357E>, UCS-2 <5927962A>) 168 label
+/HeiseiMin-W3-EUC-H findfont 20 scalefont setfont
+0.1 0.4 0.2 setrgbcolor 20 145 moveto <C5ECB5FE> show                   % 東京
+/HeiseiMin-W3-H findfont 20 scalefont setfont
+( / ) pop 110 145 moveto <456C357E> show                                % 東京（JIS 2 バイト）
+/HeiseiMin-W3-UniJIS-UCS2-H findfont 20 scalefont setfont
+200 145 moveto <5927962A> show                                          % 大阪
+
+% ---- 回転・拡大縮小・斜体化した日本語 ----
+gsave
+  400 60 translate
+  20 rotate
+  /HeiseiKakuGo-W5-UniJIS-UTF8-H findfont [24 0 6 24 0 0] makefont setfont
+  0.2 0.3 0.7 setrgbcolor
+  0 0 moveto (回転＋斜体) show
+grestore
+
+gsave
+  20 40 translate
+  1.6 1 scale
+  /Ryumin-Light-UniJIS-UTF8-H findfont 22 scalefont setfont
+  0.5 0.25 0.05 setrgbcolor
+  0 0 moveto (横に伸ばした明朝) show
+grestore
+
+% ---- stringwidth で中央揃え（全角文字の幅を正しく計測できていることの確認） ----
+/GothicBBB-Medium-UniJIS-UTF8-H findfont 14 scalefont setfont
+/s (中央揃え) def
+0.3 setgray
+260 s stringwidth pop 2 div sub 100 moveto s show
+0.8 0.3 0.3 setrgbcolor 0.5 setlinewidth
+newpath 260 92 moveto 260 120 lineto stroke
+
+% ---- 縦書き（CMap が -V のフォント）。細線は各列の中心（文字の原点は字面の上端中央） ----
+0.85 0.6 0.6 setrgbcolor 0.3 setlinewidth
+newpath 490 330 moveto 490 110 lineto stroke
+newpath 462 330 moveto 462 190 lineto stroke
+
+/Ryumin-Light-UniJIS-UTF8-V findfont 16 scalefont setfont
+0.1 0.1 0.3 setrgbcolor
+490 325 moveto (縦書き「ルビー」、テスト。) show            % 括弧・長音・句読点
+
+/GothicBBB-Medium-RKSJ-V findfont 16 scalefont setfont
+0.55 0.1 0.1 setrgbcolor
+462 325 moveto <82BF82E582C182C691D282C182C48163> show          % ちょっと待って…（Shift_JIS、小書き仮名）
+
+showpage
+%%EOF

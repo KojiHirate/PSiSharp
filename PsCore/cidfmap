@@ -1,0 +1,127 @@
+% cidfmap -- CIDFont 名と実体フォントの対応表（PSiSharp）
+%
+% findfont で日本語の合成フォント（例: /Ryumin-Medium-RKSJ-H）を指定すると、末尾の CMap（-RKSJ-H）を除いた
+% CIDFont 名（Ryumin-Medium）をこの表で引き、実体のフォントファイルを使う。
+% 表に無い名前や、候補のファイルがどれも見つからない場合は、名前から明朝系／ゴシック系を推測して OS のフォントを使う。
+%
+% 書式は Ghostscript の Resource/Init/cidfmap と同じ PostScript の構文:
+%
+%   /名前 << /FileType /TrueType /Path (フォントファイル) /SubfontID n /CSI [(Japan1) n] >> ;
+%       実体のフォントファイル。.ttc（TrueType Collection）は /SubfontID で何番目のフォントかを指定する（0 始まり）。
+%       /CSI は文字集合の情報（参考。省略可）。
+%   /名前 /別の名前 ;
+%       別名。
+%
+% PSiSharp の拡張:
+%
+%   /名前 [/候補1 /候補2 (OS のフォント名) ...] ;
+%       代替フォントのリスト。先頭から順に試し、実体が見つかった最初のものを使う
+%       （Windows / Linux / macOS のどれでも同じ cidfmap で動くようにするため）。
+%       ( ) で囲んだ文字列は OS にインストールされたフォントのファミリー名。
+%   /Path [(パス1) (パス2) ...]
+%       同じフォントの置き場所が環境によって違う場合の候補。存在する最初のファイルを使う。
+%
+% パス中の %VAR% は環境変数に展開する。相対パスはこのファイルのあるディレクトリが基準。
+% このファイルは UTF-8 で保存すること（パスやフォント名に日本語を書ける）。
+% 環境変数 PSISHARP_CIDFMAP で別の cidfmap を指定できる（PsCli では --cidfmap）。
+
+% ============================================================
+%  実体フォント: Windows
+% ============================================================
+
+/MS-Mincho          << /FileType /TrueType /Path (%WINDIR%/Fonts/msmincho.ttc) /SubfontID 0 /CSI [(Japan1) 3] >> ;
+/MS-PMincho         << /FileType /TrueType /Path (%WINDIR%/Fonts/msmincho.ttc) /SubfontID 1 /CSI [(Japan1) 3] >> ;
+/MS-Gothic          << /FileType /TrueType /Path (%WINDIR%/Fonts/msgothic.ttc) /SubfontID 0 /CSI [(Japan1) 3] >> ;
+/MS-PGothic         << /FileType /TrueType /Path (%WINDIR%/Fonts/msgothic.ttc) /SubfontID 1 /CSI [(Japan1) 3] >> ;
+/MS-UIGothic        << /FileType /TrueType /Path (%WINDIR%/Fonts/msgothic.ttc) /SubfontID 2 /CSI [(Japan1) 3] >> ;
+
+/YuMincho-Light     << /FileType /TrueType /Path (%WINDIR%/Fonts/yuminl.ttf) /CSI [(Japan1) 6] >> ;
+/YuMincho-Regular   << /FileType /TrueType /Path (%WINDIR%/Fonts/yumin.ttf) /CSI [(Japan1) 6] >> ;
+/YuMincho-Demibold  << /FileType /TrueType /Path (%WINDIR%/Fonts/yumindb.ttf) /CSI [(Japan1) 6] >> ;
+/YuGothic-Light     << /FileType /TrueType /Path (%WINDIR%/Fonts/YuGothL.ttc) /SubfontID 0 /CSI [(Japan1) 6] >> ;
+/YuGothic-Regular   << /FileType /TrueType /Path (%WINDIR%/Fonts/YuGothR.ttc) /SubfontID 0 /CSI [(Japan1) 6] >> ;
+/YuGothic-Medium    << /FileType /TrueType /Path (%WINDIR%/Fonts/YuGothM.ttc) /SubfontID 0 /CSI [(Japan1) 6] >> ;
+/YuGothic-Bold      << /FileType /TrueType /Path (%WINDIR%/Fonts/YuGothB.ttc) /SubfontID 0 /CSI [(Japan1) 6] >> ;
+/Meiryo             << /FileType /TrueType /Path (%WINDIR%/Fonts/meiryo.ttc) /SubfontID 0 /CSI [(Japan1) 5] >> ;
+/Meiryo-Bold        << /FileType /TrueType /Path (%WINDIR%/Fonts/meiryob.ttc) /SubfontID 0 /CSI [(Japan1) 5] >> ;
+
+% ============================================================
+%  実体フォント: Linux（ディストリビューションごとに置き場所が違うので候補を並べる）
+% ============================================================
+
+/IPAMincho          << /FileType /TrueType /CSI [(Japan1) 6] /Path [
+                         (/usr/share/fonts/opentype/ipafont-mincho/ipam.ttf)
+                         (/usr/share/fonts/ipa-mincho/ipam.ttf)
+                         (/usr/share/fonts/TTF/ipam.ttf) ] >> ;
+/IPAexMincho        << /FileType /TrueType /CSI [(Japan1) 6] /Path [
+                         (/usr/share/fonts/opentype/ipaexfont-mincho/ipaexm.ttf)
+                         (/usr/share/fonts/ipa-ex-mincho/ipaexm.ttf)
+                         (/usr/share/fonts/TTF/ipaexm.ttf) ] >> ;
+/IPAGothic          << /FileType /TrueType /CSI [(Japan1) 6] /Path [
+                         (/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf)
+                         (/usr/share/fonts/ipa-gothic/ipag.ttf)
+                         (/usr/share/fonts/TTF/ipag.ttf) ] >> ;
+/IPAexGothic        << /FileType /TrueType /CSI [(Japan1) 6] /Path [
+                         (/usr/share/fonts/opentype/ipaexfont-gothic/ipaexg.ttf)
+                         (/usr/share/fonts/ipa-ex-gothic/ipaexg.ttf)
+                         (/usr/share/fonts/TTF/ipaexg.ttf) ] >> ;
+% Noto CJK の .ttc は 0 番目が日本語（JP）
+/NotoSerifCJKjp-Regular << /FileType /OpenType /SubfontID 0 /CSI [(Japan1) 6] /Path [
+                         (/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc)
+                         (/usr/share/fonts/google-noto-cjk/NotoSerifCJK-Regular.ttc)
+                         (/usr/share/fonts/noto-cjk/NotoSerifCJK-Regular.ttc) ] >> ;
+/NotoSerifCJKjp-Bold    << /FileType /OpenType /SubfontID 0 /CSI [(Japan1) 6] /Path [
+                         (/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc)
+                         (/usr/share/fonts/google-noto-cjk/NotoSerifCJK-Bold.ttc)
+                         (/usr/share/fonts/noto-cjk/NotoSerifCJK-Bold.ttc) ] >> ;
+/NotoSansCJKjp-Regular  << /FileType /OpenType /SubfontID 0 /CSI [(Japan1) 6] /Path [
+                         (/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc)
+                         (/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc)
+                         (/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc) ] >> ;
+/NotoSansCJKjp-Bold     << /FileType /OpenType /SubfontID 0 /CSI [(Japan1) 6] /Path [
+                         (/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc)
+                         (/usr/share/fonts/google-noto-cjk/NotoSansCJK-Bold.ttc)
+                         (/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc) ] >> ;
+
+% ============================================================
+%  実体フォント: macOS
+% ============================================================
+
+/HiraMinProN-W3     << /FileType /OpenType /Path (/System/Library/Fonts/ヒラギノ明朝 ProN.ttc) /SubfontID 0 /CSI [(Japan1) 5] >> ;
+/HiraMinProN-W6     << /FileType /OpenType /Path (/System/Library/Fonts/ヒラギノ明朝 ProN.ttc) /SubfontID 1 /CSI [(Japan1) 5] >> ;
+/HiraKakuProN-W3    << /FileType /OpenType /Path (/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc) /SubfontID 0 /CSI [(Japan1) 5] >> ;
+/HiraKakuProN-W6    << /FileType /OpenType /Path (/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc) /SubfontID 0 /CSI [(Japan1) 5] >> ;
+
+% ============================================================
+%  代替フォントのリスト（明朝系・ゴシック系の標準的な並び）
+% ============================================================
+
+% Windows では游明朝・游ゴシックを優先し、無ければ MS 明朝・MS ゴシック
+/PSiSharp-Mincho        [ /YuMincho-Regular /MS-Mincho /IPAexMincho /IPAMincho /NotoSerifCJKjp-Regular /HiraMinProN-W3 (Noto Serif CJK JP) ] ;
+/PSiSharp-Mincho-Bold   [ /YuMincho-Demibold /NotoSerifCJKjp-Bold /HiraMinProN-W6 /PSiSharp-Mincho ] ;
+/PSiSharp-Gothic        [ /YuGothic-Regular /MS-Gothic /IPAexGothic /IPAGothic /NotoSansCJKjp-Regular /HiraKakuProN-W3 (Noto Sans CJK JP) ] ;
+/PSiSharp-Gothic-Bold   [ /YuGothic-Bold /Meiryo-Bold /NotoSansCJKjp-Bold /HiraKakuProN-W6 /PSiSharp-Gothic ] ;
+
+% ============================================================
+%  PostScript の日本語 CIDFont 名 → 代替フォント
+% ============================================================
+
+% 明朝系
+/Ryumin-Light           /PSiSharp-Mincho ;
+/Ryumin-Medium          /PSiSharp-Mincho ;
+/HeiseiMin-W3           /PSiSharp-Mincho ;
+/KozMinPro-Regular      /PSiSharp-Mincho ;
+/KozMinPr6N-Regular     /PSiSharp-Mincho ;
+/MidashiMin-MA31        /PSiSharp-Mincho-Bold ;
+/FutoMinA101-Bold       /PSiSharp-Mincho-Bold ;
+
+% ゴシック系
+/GothicBBB-Medium       /PSiSharp-Gothic ;
+/HeiseiKakuGo-W5        /PSiSharp-Gothic ;
+/KozGoPro-Medium        /PSiSharp-Gothic ;
+/KozGoPr6N-Medium       /PSiSharp-Gothic ;
+/Jun101-Light           /PSiSharp-Gothic ;
+/HeiseiMaruGo-W4        /PSiSharp-Gothic ;
+/ShinGo-Medium          /PSiSharp-Gothic ;
+/MidashiGo-MB31         /PSiSharp-Gothic-Bold ;
+/FutoGoB101-Bold        /PSiSharp-Gothic-Bold ;

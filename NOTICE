@@ -1,0 +1,16 @@
+﻿PSiSharp
+Copyright 2026 Koji Hirate
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product uses the following third-party software, distributed under their own licenses:
+
+  SkiaSharp, SkiaSharp.HarfBuzz, SkiaSharp.NativeAssets.*  (MIT License)
+  HarfBuzzSharp, HarfBuzzSharp.NativeAssets.*              (MIT License)
+    Copyright (c) 2015-2016 Xamarin, Inc.
+    Copyright (c) 2017-2018 Microsoft Corporation.
+    See licenses/SkiaSharp-LICENSE.txt.
+
+  The native libraries of SkiaSharp and HarfBuzzSharp include third-party
+  components (Skia, HarfBuzz, FreeType, libpng, libjpeg-turbo, libwebp, zlib,
+  expat, ICU and others). Their notices are in licenses/THIRD-PARTY-NOTICES.txt.

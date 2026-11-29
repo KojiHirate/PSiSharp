@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PsCore\PsCore.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- コマンドとして打ち込む名前（psicli.exe）。プロジェクト名・名前空間は PsCli のまま -->
+    <AssemblyName>psicli</AssemblyName>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platforms>AnyCPU;x64;ARM64</Platforms>
+    <!-- 版。MSIX（PSiSharp.Package/Package.appxmanifest の Identity の Version）と合わせること -->
+    <Version>0.9.1</Version>
+  </PropertyGroup>
+
+  <!-- ライセンス: コマンドラインの license / license-text で表示する（埋め込み）。配布物にも同じファイルを入れる -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\LICENSE" LogicalName="PsCli.LICENSE" />
+    <EmbeddedResource Include="..\NOTICE" LogicalName="PsCli.NOTICE" />
+    <EmbeddedResource Include="..\licenses\SkiaSharp-LICENSE.txt" LogicalName="PsCli.SkiaSharp-LICENSE.txt" />
+    <EmbeddedResource Include="..\licenses\THIRD-PARTY-NOTICES.txt" LogicalName="PsCli.THIRD-PARTY-NOTICES.txt" />
+    <None Include="..\LICENSE;..\NOTICE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\licenses\*.txt" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

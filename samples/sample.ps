@@ -1,0 +1,159 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 600 400
+%%Title: PSiSharp demo
+%%Creator: PSiSharp
+%%EndComments
+
+% ============================================================
+%  背景: 縦方向のグラデーション（2pt の帯をループで塗り重ねる）
+% ============================================================
+0 2 398 {
+  /y exch def
+  /t y 400 div def
+  t 0.25 mul 0.08 add
+  t 0.20 mul 0.10 add
+  t 0.45 mul 0.28 add setrgbcolor
+  0 y 600 2.5 rectfill
+} for
+
+% ============================================================
+%  太陽: 同心円を外側から塗って放射状グラデーション風にする
+% ============================================================
+gsave
+  480 260 translate
+  55 -1 1 {
+    /r exch def
+    /t r 55 div def
+    1  0.95 t 0.45 mul sub  0.65 t 0.65 mul sub setrgbcolor
+    0 0 r 0 360 arc fill
+  } for
+grestore
+
+% 円周に沿ったテキスト（1 文字ずつ回転しながら show）
+/circletext {            % string radius startangle -> -
+  gsave
+    rotate
+    /rad exch def
+    {
+      /ch exch def
+      ( ) dup 0 ch put /s exch def
+      /half s stringwidth pop 2 div def
+      /step half rad div 57.29578 mul def
+      step neg rotate
+      half neg rad moveto s show
+      step neg rotate
+    } forall
+  grestore
+} def
+
+gsave
+  480 260 translate
+  /Helvetica-Bold findfont 13 scalefont setfont
+  1 0.92 0.75 setrgbcolor
+  (POSTSCRIPT * SKIASHARP * C#) 70 80 circletext
+grestore
+
+% ============================================================
+%  花: 回転させた楕円の花びら（gsave/grestore + rotate + scale）
+% ============================================================
+gsave
+  140 180 translate
+  0 1 11 {
+    /i exch def
+    gsave
+      i 30 mul rotate
+      i 12 div 0.75 mul 0.25 add
+      0.35
+      1 i 12 div 0.6 mul sub setrgbcolor
+      42 0 translate
+      1 0.38 scale
+      0 0 40 0 360 arc fill
+    grestore
+  } for
+  1 0.95 0.8 setrgbcolor
+  0 0 16 0 360 arc fill
+  0.9 0.5 0.2 setrgbcolor
+  3 setlinewidth
+  0 0 16 0 360 arc stroke
+grestore
+
+% ============================================================
+%  星: sin/cos で頂点を計算し、塗り + 縁取り（gsave fill grestore stroke）
+% ============================================================
+/star {                  % radius -> -  (現在のパスに 5 角星を作る)
+  /r exch def
+  newpath
+  0 1 4 {
+    144 mul 90 add /a exch def
+    a cos r mul  a sin r mul
+    a 90 eq { moveto } { lineto } ifelse
+  } for
+  closepath
+} def
+
+gsave
+  315 175 translate
+  12 rotate
+  1 setlinejoin
+  4 setlinewidth
+  48 star
+  1 0.85 0.3 setrgbcolor
+  gsave fill grestore
+  0.85 0.35 0.1 setrgbcolor
+  stroke
+grestore
+
+% ============================================================
+%  波: curveto をずらしながら重ね、線幅と色を変える
+% ============================================================
+gsave
+  1 setlinecap
+  0 1 5 {
+    /i exch def
+    gsave
+      0 i 9 mul translate
+      0.30 i 0.12 mul add  0.85 i 0.08 mul sub  1 setrgbcolor
+      i 0.5 mul 1 add setlinewidth
+      newpath
+      20 30 moveto
+      120 90  200 -30  300 30 curveto
+      400 90  500 -30  580 30 curveto
+      stroke
+    grestore
+  } for
+grestore
+
+% ============================================================
+%  テキスト: 標準フォント、影付き、斜体化（makefont）、回転 + 拡大
+% ============================================================
+/Helvetica-Bold findfont 40 scalefont setfont
+0 0 0 setrgbcolor 32 337 moveto (PSiSharp) show
+1 1 1 setrgbcolor 30 340 moveto (PSiSharp) show
+
+/Helvetica findfont 13 scalefont setfont
+0.8 0.87 1 setrgbcolor
+32 318 moveto (A PostScript interpreter on .NET and SkiaSharp) show
+
+/Times-Roman findfont [16 0 5 16 0 0] makefont setfont
+1 1 0.8 setrgbcolor
+215 300 moveto (slanted with makefont) show
+
+gsave
+  215 262 translate
+  -8 rotate
+  1.6 1 scale
+  /Times-Italic findfont 16 scalefont setfont
+  0.75 1 0.8 setrgbcolor
+  0 0 moveto (rotated & scaled) show
+grestore
+
+gsave
+  588 110 translate
+  90 rotate
+  /Courier-Bold findfont 11 scalefont setfont
+  0.7 0.75 0.9 setrgbcolor
+  0 0 moveto (rendered by PsCli) show
+grestore
+
+showpage
+%%EOF

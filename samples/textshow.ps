@@ -1,0 +1,56 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 420 260
+%%Title: PSiSharp text show operators demo
+%%EndComments
+
+% 文字描画の補助オペレータ（ashow / widthshow / kshow / xshow / xyshow / cshow / charpath）
+
+/label {                 % (text) x y -> -
+  moveto /Helvetica findfont 9 scalefont setfont 0.45 setgray show
+} def
+/serif { /Times-Roman findfont 20 scalefont setfont } def
+0.97 setgray 0 0 420 260 rectfill
+
+% ashow: 文字ごとに間隔を足す
+serif 0 setgray 20 225 moveto 4 0 (letter spacing) ashow
+(ashow) 320 230 label
+
+% widthshow: 空白（文字コード 32）の後だけ広げる（両端揃え）
+serif 0 setgray 20 195 moveto 12 0 32 (words are spread) widthshow
+(widthshow) 320 200 label
+
+% kshow: 文字の間で色を順に変える
+/colors [ [0.8 0.1 0.1] [0.1 0.6 0.1] [0.1 0.3 0.8] ] def
+/n 0 def
+serif 20 165 moveto 0.8 0.1 0.1 setrgbcolor
+{ pop pop /n n 1 add def colors n 3 mod get aload pop setrgbcolor } (kshow colors) kshow
+(kshow) 320 170 label
+
+% xshow / xyshow: 1 文字ずつ位置を指定する
+serif 0 0.4 0.8 setrgbcolor
+20 130 moveto (WAVE) [30 30 30 30] xshow
+160 120 moveto (STAIR) [16 6 16 6 16 6 16 6 16 6] xyshow
+(xshow / xyshow) 320 135 label
+
+% cshow: 文字ごとに大きさを変えて描く（cshow 自身は描かない）
+/big true def
+0.3 0.2 0.6 setrgbcolor 20 88 moveto
+{ pop pop                                  % code wx wy -> code
+  ( ) dup 0 4 -1 roll put                  % 1 文字の文字列
+  /Helvetica-Bold findfont big { 28 } { 14 } ifelse scalefont setfont
+  /big big not def show } (cshow!) cshow
+(cshow) 320 95 label
+
+% charpath: 文字の輪郭で縁取り・切り抜き
+/Helvetica-Bold findfont 46 scalefont setfont
+gsave
+  20 22 moveto (Outline) true charpath 0.8 0.2 0.2 setrgbcolor 1.2 setlinewidth stroke
+grestore
+gsave
+  205 22 moveto (Clip) true charpath clip
+  0 1 24 { dup 5 mul 200 add 0 moveto 0 100 rlineto 0.04 mul 0.1 add 0.5 0.9 setrgbcolor 3 setlinewidth stroke } for
+grestore
+(charpath) 320 40 label
+
+showpage
+%%EOF

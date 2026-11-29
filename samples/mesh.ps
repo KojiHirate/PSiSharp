@@ -1,0 +1,44 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 420 160
+%%Title: PSiSharp mesh shading demo
+%%EndComments
+
+% メッシュシェーディング（ShadingType 4〜6）の例
+
+/label {                 % (text) x y -> -
+  moveto /Helvetica findfont 10 scalefont setfont 0.25 setgray show
+} def
+
+0.97 setgray 0 0 420 160 rectfill
+
+% ---- ShadingType 4: 自由形式の三角形（中心を共有する 6 枚。フラグ 2 で前の三角形の (a, c) を使う） ----
+<< /ShadingType 4 /ColorSpace /DeviceRGB
+   /DataSource [
+     0  70 85   1 1 1     0  120 85   1 0 0     0  95 128   1 1 0
+     2  45 128  0 1 0
+     2  20 85   0 1 1
+     2  45 42   0 0 1
+     2  95 42   1 0 1
+     2  120 85  1 0 0 ] >> shfill
+(free-form triangles) 25 20 label
+
+% ---- ShadingType 5: 格子（3 × 3 の頂点） ----
+<< /ShadingType 5 /ColorSpace /DeviceRGB /VerticesPerRow 3
+   /DataSource [
+     150 40  0.1 0.2 0.8   200 30  0.2 0.7 0.9   250 40  0.1 0.8 0.5
+     145 85  0.6 0.2 0.9   200 90  1 1 1         255 85  0.9 0.9 0.2
+     150 130 0.9 0.1 0.4   200 140 1 0.5 0.1     250 130 0.8 0.2 0.1 ] >> shfill
+(lattice) 182 20 label
+
+% ---- ShadingType 6: Coons パッチ（曲がった境界、4 隅の色） ----
+<< /ShadingType 6 /ColorSpace /DeviceRGB
+   /DataSource [ 0
+     290 35   270 70   310 100   290 135
+     320 155  360 115  400 135
+     420 100  380 70   400 35
+     370 15   330 55
+     1 0.2 0.2   1 0.9 0.2   0.2 0.4 1   0.2 0.8 0.4 ] >> shfill
+(Coons patch) 315 20 label
+
+showpage
+%%EOF

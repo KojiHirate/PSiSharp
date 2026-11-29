@@ -1,0 +1,75 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 450 200
+%%Title: PSiSharp Type 3 font demo
+%%EndComments
+
+% Type 3 フォント（文字ごとに PostScript のプロシージャで字形を描くフォント）の例
+
+/label { moveto /Helvetica findfont 9 scalefont setfont 0.45 setgray show } def
+0.97 setgray 0 0 450 200 rectfill
+
+% ---- 1. 図形のフォント（BuildGlyph + CharProcs。setcachedevice なので色は現在の色） ----
+/ShapeFont 10 dict def
+ShapeFont begin
+  /FontType 3 def
+  /FontMatrix [0.001 0 0 0.001 0 0] def
+  /FontBBox [0 0 1000 1000] def
+  /Encoding 256 array def
+  0 1 255 { Encoding exch /.notdef put } for
+  Encoding (s) 0 get /star put
+  Encoding (h) 0 get /heart put
+  Encoding (c) 0 get /circle put
+  Encoding (t) 0 get /triangle put
+  /CharProcs 5 dict def
+  CharProcs begin
+    /.notdef { } def
+    /star { 500 950 moveto 606 646 lineto 928 639 lineto 671 444 lineto 765 136 lineto
+            500 320 lineto 235 136 lineto 329 444 lineto 72 639 lineto 394 646 lineto closepath fill } def
+    /heart { 500 150 moveto 100 450 100 850 500 650 curveto 900 850 900 450 500 150 curveto closepath fill } def
+    /circle { 500 500 400 0 360 arc closepath fill } def
+    /triangle { 100 120 moveto 900 120 lineto 500 880 lineto closepath fill } def
+  end
+  /BuildGlyph {
+    1000 0 0 0 1000 1000 setcachedevice
+    exch /CharProcs get exch 2 copy known not { pop /.notdef } if get exec
+  } bind def
+  /BuildChar { 1 index /Encoding get exch get 1 index /BuildGlyph get exec } bind def
+end
+/Shapes ShapeFont definefont pop
+
+/Shapes findfont 36 scalefont setfont
+0.85 0.2 0.3 setrgbcolor 20 140 moveto (shct) show
+0.2 0.4 0.8 setrgbcolor 4 0 (tchs) ashow
+(BuildGlyph + setcachedevice) 330 150 label
+
+% ---- 2. 色付きの文字（setcharwidth なら BuildChar の中で色を変えられる） ----
+/ColorFont << /FontType 3 /FontMatrix [0.01 0 0 0.01 0 0] /FontBBox [0 0 100 100]
+  /Encoding StandardEncoding
+  /BuildChar {
+    exch pop                                   % code
+    100 0 setcharwidth
+    dup 7 mod 7 div 0.6 0.9 sethsbcolor         % 文字コードで色を変える
+    10 10 80 80 rectfill
+    1 setgray /Helvetica-Bold findfont 60 scalefont setfont
+    ( ) dup 0 4 -1 roll put
+    dup stringwidth pop 100 exch sub 2 div 28 moveto show
+  } >> definefont pop
+/ColorFont findfont 28 scalefont setfont
+20 85 moveto (TYPE3) show
+(setcharwidth (colored glyphs)) 330 95 label
+
+% ---- 3. ビットマップのフォント（dvips の PK フォントと同じく imagemask で描く） ----
+/BitmapFont << /FontType 3 /FontMatrix [0.125 0 0 0.125 0 0] /FontBBox [0 0 8 8]
+  /Encoding StandardEncoding
+  /Bits << /A <18243C4242424200> /B <7C42427C42427C00> /C <3C42404040423C00> >>
+  /BuildChar {
+    9 0 0 0 8 8 setcachedevice
+    exch /Bits get exch ( ) dup 0 4 -1 roll put cvn
+    2 copy known { get 8 8 true [1 0 0 -1 0 8] 5 -1 roll imagemask } { pop pop } ifelse
+  } >> definefont pop
+/BitmapFont findfont 32 scalefont setfont
+0.1 0.5 0.3 setrgbcolor 20 25 moveto (ABCABC) show
+(imagemask (bitmap glyphs)) 330 35 label
+
+showpage
+%%EOF

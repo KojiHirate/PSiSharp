@@ -1,0 +1,24 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="ARM" />
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="PsCli/PsCli.csproj">
+    <Platform Solution="Release|ARM64" Project="ARM64" />
+    <Platform Solution="Release|x64" Project="x64" />
+  </Project>
+  <Project Path="PsCore.Tests/PsCore.Tests.csproj">
+    <Platform Solution="Release|ARM64" Project="ARM64" />
+    <Platform Solution="Release|x64" Project="x64" />
+  </Project>
+  <Project Path="PsCore/PsCore.csproj">
+    <Platform Solution="Release|ARM64" Project="ARM64" />
+    <Platform Solution="Release|x64" Project="x64" />
+  </Project>
+  <Project Path="PSiSharp.Package/PSiSharp.Package.wapproj" Type="c7167f0d-bc9f-4e6e-afe1-012c56b48db5" Id="d8b423a8-288a-4f81-b118-8660356ecf73">
+    <Deploy />
+  </Project>
+</Solution>

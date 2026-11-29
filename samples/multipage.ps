@@ -1,0 +1,62 @@
+%!PS-Adobe-3.0
+%%BoundingBox: 0 0 300 200
+%%Title: PSiSharp multi-page demo
+%%Pages: 3
+%%EndComments
+
+% ページごとに 1 ファイルへ出力する例:
+%   dotnet run --project PsCli -- samples/multipage.ps "out/page{D4}.png"
+% → out/page0001.png, out/page0002.png, out/page0003.png
+% showpage のたびにページが確定して消去され、グラフィックス状態も初期化される（PLRM どおり）。
+% 各ページは DSC の慣用どおり save ... restore で囲み、ページ内の定義や変更を次のページに持ち越さない。
+
+/page-title {            % (title) -> -
+  /HeiseiKakuGo-W5-UniJIS-UTF8-H findfont 22 scalefont setfont
+  0.15 0.2 0.45 setrgbcolor
+  20 165 moveto show
+} def
+
+/page-number {           % n -> -
+  /Helvetica findfont 10 scalefont setfont
+  0.5 setgray
+  260 12 moveto (Page ) show 3 string cvs show
+} def
+
+%%Page: 1 1
+/pgsave save def
+0.95 0.97 1 setrgbcolor 0 0 300 200 rectfill
+(1 ページ目: 図形) page-title
+0.85 0.3 0.3 setrgbcolor 40 40 80 80 rectfill
+0.3 0.5 0.85 setrgbcolor newpath 210 80 45 0 360 arc fill
+1 page-number
+pgsave restore
+showpage
+
+%%Page: 2 2
+/pgsave save def
+1 0.97 0.92 setrgbcolor 0 0 300 200 rectfill
+(2 ページ目: 線と破線) page-title
+4 setlinewidth 1 setlinecap
+0 1 4 {
+  /i exch def
+  [i 3 mul 2 add 6] 0 setdash
+  0.2 i 0.15 mul add 0.4 0.3 setrgbcolor
+  newpath 30 130 i 20 mul sub moveto 270 130 i 20 mul sub lineto stroke
+} for
+2 page-number
+pgsave restore
+showpage
+
+%%Page: 3 3
+/pgsave save def
+0.94 1 0.94 setrgbcolor 0 0 300 200 rectfill
+(3 ページ目: 縦書き) page-title
+/Ryumin-Light-UniJIS-UTF8-V findfont 18 scalefont setfont
+0.1 0.3 0.15 setrgbcolor
+200 150 moveto (縦書きのページ。) show
+232 182 moveto (「ページ毎の出力」) show
+3 page-number
+pgsave restore
+showpage
+
+%%EOF

@@ -1,0 +1,49 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 400 200
+%%Title: PSiSharp shading demo
+%%EndComments
+
+% shfill（LanguageLevel 3 のシェーディング）の例
+
+/label {                 % (text) x y -> -
+  moveto /Helvetica findfont 10 scalefont setfont 0.25 setgray show
+} def
+
+% ---- 軸方向: 背景のグラデーション ----
+<< /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 0 0 200]
+   /Function << /FunctionType 2 /Domain [0 1] /C0 [0.93 0.95 1] /C1 [0.75 0.82 0.95] /N 1 >>
+   /Extend [true true] >> shfill
+
+% ---- 放射状: 中心をずらした 2 つの円で立体的な球 ----
+gsave
+  newpath 70 100 50 0 360 arc clip
+  << /ShadingType 3 /ColorSpace /DeviceRGB /Coords [55 115 5 70 100 50]
+     /Function << /FunctionType 2 /Domain [0 1] /C0 [1 0.9 0.9] /C1 [0.6 0.05 0.1] /N 1 >>
+     /Extend [true true] >> shfill
+grestore
+(radial) 55 35 label
+
+% ---- 区間をつないだ関数（Stitching）: 虹色の帯 ----
+gsave
+  150 60 100 80 rectclip
+  << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [150 0 250 0]
+     /Function << /FunctionType 3 /Domain [0 1] /Bounds [0.25 0.5 0.75] /Encode [0 1 0 1 0 1 0 1]
+       /Functions [
+         << /FunctionType 2 /Domain [0 1] /C0 [1 0 0] /C1 [1 1 0] /N 1 >>
+         << /FunctionType 2 /Domain [0 1] /C0 [1 1 0] /C1 [0 1 0] /N 1 >>
+         << /FunctionType 2 /Domain [0 1] /C0 [0 1 0] /C1 [0 0.6 1] /N 1 >>
+         << /FunctionType 2 /Domain [0 1] /C0 [0 0.6 1] /C1 [0.5 0 1] /N 1 >> ] >> >> shfill
+grestore
+(stitching) 175 45 label
+
+% ---- 関数ベース: 2 入力のサンプル関数（4 隅の色を補間） ----
+gsave
+  270 60 translate
+  << /ShadingType 1 /ColorSpace /DeviceRGB /Domain [0 1 0 1] /Matrix [110 0 0 80 0 0]
+     /Function << /FunctionType 0 /Domain [0 1 0 1] /Range [0 1 0 1 0 1] /Size [2 2] /BitsPerSample 8
+                  /DataSource <FF4040 40C0FF FFE040 60FF80> >> >> shfill
+grestore
+(function-based) 290 45 label
+
+showpage
+%%EOF

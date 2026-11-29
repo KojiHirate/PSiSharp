@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platforms>AnyCPU;x64;ARM64</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.4.0.200" />
+    <PackageReference Include="SkiaSharp" Version="4.157.0" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" Version="4.157.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.157.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- CFF などの内部の解析器をテストから直接確かめる -->
+    <InternalsVisibleTo Include="PsCore.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 既定の cidfmap（CIDFont 名 → 実体フォント）。参照するプロジェクト（PsCli・テスト）の出力にもコピーされる -->
+    <None Include="cidfmap" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

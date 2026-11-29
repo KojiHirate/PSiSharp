@@ -1,0 +1,56 @@
+%!PS-Adobe-3.0
+%%BoundingBox: 0 0 420 300
+%%Title: パスの補助オペレータのデモ
+% arct / strokepath / flattenpath / pathforall / ユーザーパス / clipsave / infill
+
+/Helvetica findfont 11 scalefont setfont
+/label { 0 setgray moveto show } def
+
+% 1. arct で角を丸めた四角形
+/roundrect { % x y w h r
+  /r exch def /h exch def /w exch def /y exch def /x exch def
+  newpath x r add y moveto
+  x w add y x w add y h add r arct
+  x w add y h add x y h add r arct
+  x y h add x y r arct
+  x y x w add y r arct closepath
+} def
+0.2 0.5 0.8 setrgbcolor 20 170 110 90 20 roundrect fill
+(arct) 20 150 label
+
+% 2. strokepath: 太い線の輪郭を細い線で描く
+gsave
+  newpath 160 190 moveto 200 250 lineto 240 190 lineto 18 setlinewidth 1 setlinejoin
+  strokepath 0.8 0.2 0.2 setrgbcolor 1 setlinewidth stroke
+grestore
+(strokepath) 160 150 label
+
+% 3. flattenpath + pathforall: 折れ線にした円の頂点に印を付ける
+gsave
+  2 setflat
+  newpath 340 215 45 0 360 arc flattenpath
+  0.6 setgray 0.5 setlinewidth gsave stroke grestore
+  /pts [ { } { } { } { } pathforall ] def   % 頂点の座標を集める
+  newpath 0 2 pts length 1 sub { pts exch 2 getinterval aload pop 2 copy exch 2.5 add exch moveto 2.5 0 360 arc closepath } for
+  0.1 0.6 0.3 setrgbcolor fill
+grestore
+(flattenpath + pathforall) 290 150 label
+
+% 4. ユーザーパス（星形を ufill / ueofill）
+/star { 0 0 100 100 setbbox 50 95 moveto 77 10 lineto 5 63 lineto 95 63 lineto 23 10 lineto closepath } cvlit def
+gsave 20 20 translate 0.9 0.6 0.1 setrgbcolor star cvx ufill grestore
+gsave 140 20 translate 0.9 0.6 0.1 setrgbcolor star cvx ueofill grestore
+(ufill / ueofill) 20 125 label
+
+% 5. clipsave / cliprestore と infill
+gsave
+  clipsave
+    newpath 300 70 40 0 360 arc clip
+    0.3 0.3 0.9 setrgbcolor 260 30 80 80 rectfill
+  cliprestore
+  0.9 0.3 0.3 setrgbcolor 340 30 60 80 rectfill
+grestore
+newpath 300 70 40 0 360 arc
+300 70 infill { (infill: true) } { (infill: false) } ifelse 260 10 label
+
+showpage

@@ -1,0 +1,47 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 420 200
+%%Title: PSiSharp pattern demo
+%%EndComments
+
+% パターン（makepattern / setpattern）の例
+
+/label {                 % (text) x y -> -
+  moveto /Helvetica findfont 10 scalefont setfont 0.25 setgray show
+} def
+
+0.97 setgray 0 0 420 200 rectfill
+
+% ---- 色付きタイリング: 市松模様（45° 回転したパターン空間） ----
+/checker << /PatternType 1 /PaintType 1 /TilingType 1 /BBox [0 0 16 16] /XStep 16 /YStep 16
+   /PaintProc { pop
+     1 0.85 0.4 setrgbcolor 0 0 16 16 rectfill
+     0.85 0.3 0.2 setrgbcolor 0 0 8 8 rectfill 8 8 8 8 rectfill } >>
+  [0.70711 0.70711 -0.70711 0.70711 0 0] makepattern def
+checker setpattern
+70 120 50 0 360 arc fill
+(colored tiling) 37 50 label
+
+% ---- 色なしタイリング: 斜線。同じパターンを色を変えて使う ----
+/hatch << /PatternType 1 /PaintType 2 /TilingType 1 /BBox [0 0 8 8] /XStep 8 /YStep 8
+   /PaintProc { pop 1.5 setlinewidth 0 0 moveto 8 8 lineto stroke -1 7 moveto 1 9 lineto stroke 7 -1 moveto 9 1 lineto stroke } >>
+  matrix makepattern def
+/DeviceRGB setcolorspace
+0.2 0.4 0.8 hatch setpattern 150 75 100 90 rectfill
+0.9 0.2 0.4 hatch setpattern 185 100 100 90 rectfill
+2 setlinewidth 0.2 setgray 150 75 100 90 rectstroke 185 100 100 90 rectstroke
+(uncolored hatching) 180 50 label
+
+% ---- シェーディングパターンで文字を塗る ----
+/rainbow << /PatternType 2
+   /Shading << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [310 0 410 0]
+     /Function << /FunctionType 3 /Domain [0 1] /Bounds [0.5] /Encode [0 1 0 1]
+       /Functions [ << /FunctionType 2 /Domain [0 1] /C0 [0.9 0.1 0.3] /C1 [0.95 0.8 0.1] /N 1 >>
+                    << /FunctionType 2 /Domain [0 1] /C0 [0.95 0.8 0.1] /C1 [0.1 0.5 0.9] /N 1 >> ] >> >> >>
+  matrix makepattern def
+rainbow setpattern
+/Helvetica-Bold findfont 64 scalefont setfont 305 100 moveto (PS) show
+4 setlinewidth 310 85 moveto 410 85 lineto stroke
+(shading pattern) 323 50 label
+
+showpage
+%%EOF

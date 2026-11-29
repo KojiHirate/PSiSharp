@@ -1,0 +1,45 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 420 160
+%%Title: PSiSharp calculator function (FunctionType 4) demo
+%%EndComments
+
+% FunctionType 4（PostScript 計算式関数）の例
+
+/label {                 % (text) x y -> -
+  moveto /Helvetica findfont 10 scalefont setfont 0.25 setgray show
+} def
+
+0.97 setgray 0 0 420 160 rectfill
+
+% ---- 関数ベース: 同心円の波紋（距離の sin） ----
+gsave
+  20 30 translate
+  << /ShadingType 1 /ColorSpace /DeviceRGB /Domain [-1 1 -1 1] /Matrix [55 0 0 55 55 55]
+     /Function << /FunctionType 4 /Domain [-1 1 -1 1] /Range [0 1 0 1 0 1]
+       /Function { dup mul exch dup mul add sqrt 1440 mul sin 1 add 2 div
+                   dup 0.3 mul 0.1 add exch dup 0.6 mul 0.3 add exch 0.4 mul 0.6 add } >> >> shfill
+grestore
+(rings: sin of distance) 25 15 label
+
+% ---- 関数ベース: 市松模様（floor と mod と ifelse） ----
+gsave
+  155 30 translate
+  << /ShadingType 1 /ColorSpace /DeviceRGB /Domain [0 1 0 1] /Matrix [110 0 0 110 0 0]
+     /Function << /FunctionType 4 /Domain [0 1 0 1] /Range [0 1 0 1 0 1]
+       /Function { 6 mul floor cvi exch 6 mul floor cvi add 2 mod 0 eq
+                   { 0.85 0.3 0.2 } { 1 0.85 0.4 } ifelse } >> >> shfill
+grestore
+(checker: floor mod ifelse) 160 15 label
+
+% ---- 軸方向: 3 段階の階段状の色（入れ子の ifelse） ----
+gsave
+  290 30 110 110 rectclip
+  << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [290 0 400 0]
+     /Function << /FunctionType 4 /Domain [0 1] /Range [0 1 0 1 0 1]
+       /Function { dup 0.33 lt { pop 0.2 0.4 0.8 }
+                   { 0.66 lt { 0.3 0.7 0.4 } { 0.9 0.5 0.2 } ifelse } ifelse } >> >> shfill
+grestore
+(steps: nested ifelse) 300 15 label
+
+showpage
+%%EOF
