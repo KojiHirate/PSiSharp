@@ -384,11 +384,17 @@ public sealed class SkiaRenderer : IDisposable
         return outline;
     }
 
-    /// <summary>破線の効果だけをかけたパス（線幅をかけない）。</summary>
+    /// <summary>
+    /// 破線の効果だけをかけたパス（線幅をかけない）。
+    /// 書き込み先を渡す GetFillPath を使う: 結果を返す形の GetFillPath は、線幅 0（細線）では「塗りではなく細線で描くもの」として
+    /// null を返すので、破線にならず元の実線のまま描かれていた（.05 scale した帳票の点線が実線になる）。戻り値は塗りか細線かの区別なので使わない
+    /// </summary>
     private static SKPath? DashOnly(SKPath path, SKPathEffect dash)
     {
         using var paint = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = 0, PathEffect = dash };
-        return paint.GetFillPath(path);
+        using var builder = new SKPathBuilder();
+        paint.GetFillPath(path, builder);
+        return builder.Detach();
     }
 
     /// <summary>

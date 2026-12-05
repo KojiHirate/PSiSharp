@@ -578,4 +578,46 @@ public class RenderTests
         Assert.Contains(Black, Enumerable.Range(0, zero.Bitmap.Width).Select(x => zero.Bitmap.GetPixel(x, y)).Concat(
                                Enumerable.Range(0, zero.Bitmap.Width).Select(x => zero.Bitmap.GetPixel(x, y - 1))));
     }
+
+    /// <summary>
+    /// 1 ピクセルより細い線の破線（帳票の「.05 dup scale [20 40] 0 setdash」）。以前は細線の扱いで破線が失われ、実線になっていた。
+    /// 線の部分（1 pt）と隙間（2 pt）が交互に並ぶ（Ghostscript も点線）。線幅 0 の破線も同じ。
+    /// </summary>
+    [Theory]
+    [InlineData(".05 dup scale [20 40] 0 setdash 200 2000 moveto 3000 0 rlineto stroke", 1.0)]
+    [InlineData(".05 dup scale [20 40] 0 setdash 200 2000 moveto 3000 0 rlineto stroke", 4.0)]
+    [InlineData("0 setlinewidth [1 2] 0 setdash 10 100 moveto 160 100 lineto stroke", 4.0)]
+    public void ThinDashedLinesKeepTheirGaps(string source, double pixelsPerPoint)
+    {
+        using var r = Render(source, pixelsPerPoint);
+        var y = Enumerable.Range((int)((Size - 101) * pixelsPerPoint), (int)(2 * pixelsPerPoint) + 1)
+            .MaxBy(yy => Enumerable.Range(0, r.Bitmap.Width).Count(x => r.Bitmap.GetPixel(x, yy) == Black));
+        // 20 pt〜150 pt の区間（線は 10〜160 pt）: 黒い画素と白い画素がどちらも十分にあり、黒は 1/3 くらい
+        var row = Enumerable.Range((int)(20 * pixelsPerPoint), (int)(130 * pixelsPerPoint)).Select(x => r.Bitmap.GetPixel(x, y)).ToArray();
+        var black = row.Count(c => c == Black);
+        Assert.InRange(black, row.Length / 5, row.Length / 2);
+        Assert.Contains(White, row);
+
+        // 点線の数: 3 pt ごとに 1 つ（130 pt で 43 前後）
+        var dashes = row.Zip(row.Skip(1)).Count(p => p.First != Black && p.Second == Black);
+        Assert.InRange(dashes, 38, 46);
+    }
+
+    [Fact]
+    public void ThinDashedLinesAreDashedInSvgAndStrokepath()
+    {
+        // SVG: 細線の破線も線分に分けて書く
+        using var vector = SkiaRenderer.CreateVector(200, 200);
+        using (var interp = new PsInterpreter(vector))
+        {
+            interp.Execute(".05 dup scale [20 40] 0 setdash 200 2000 moveto 3000 0 rlineto stroke");
+        }
+
+        var svg = System.Text.Encoding.UTF8.GetString(vector.EncodeSvg());
+        Assert.InRange(System.Text.RegularExpressions.Regex.Matches(svg, @"M[\d.]+ [\d.]+L").Count, 45, 55);   // 150 pt ÷ 3 pt = 50
+
+        // strokepath: 線幅 0 の破線の輪郭も破線ごとに分かれる
+        var interp2 = Ps.Run("0 setlinewidth [10 10] 0 setdash 0 0 moveto 100 0 lineto strokepath 0 { pop pop 1 add } { pop pop } { 6 { pop } repeat } { } pathforall");
+        Assert.InRange(interp2.Operands.PopNumber(), 4, 6);   // 100 の長さに 10 の線が 5 本
+    }
 }
