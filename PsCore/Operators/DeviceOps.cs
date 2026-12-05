@@ -32,10 +32,12 @@ public static class DeviceOps
         interp.RegisterOperator("currentpagedevice", 0, i => i.Operands.Push(CopyDict(PageDevice(i))));
 
         // ---- 処理系の情報 ----
-        interp.RegisterOperator("version", 0, i => i.Operands.Push(new PsString("3011"u8.ToArray())));
-        interp.RegisterOperator("languagelevel", 0, i => i.Operands.Push(3));
-        interp.RegisterOperator("product", 0, i => i.Operands.Push(new PsString("PSiSharp"u8.ToArray())));
-        interp.RegisterOperator("revision", 0, i => i.Operands.Push(1));
+        // version / languagelevel / product / revision はオペレータではなく systemdict の値（Ghostscript と同じ）。名前で実行すれば
+        // 値が積まれ、Acrobat の出力のように systemdict /languagelevel get 2 ge と値として読むプログラムも動く
+        system.Put("version", new PsString("3011"u8.ToArray()));
+        system.Put("languagelevel", new PsInt(3));
+        system.Put("product", new PsString("PSiSharp"u8.ToArray()));
+        system.Put("revision", new PsInt(1));
         interp.RegisterOperator("serialnumber", 0, i => i.Operands.Push(0));
         interp.RegisterOperator("realtime", 0, i => i.Operands.Push((int)(Environment.TickCount64 & int.MaxValue)));
         interp.RegisterOperator("usertime", 0, i => i.Operands.Push((int)Math.Min(int.MaxValue, i.Clock.ElapsedMilliseconds)));
@@ -86,6 +88,34 @@ public static class DeviceOps
         interp.UserParams.Put("MaxDictStack", new PsInt(1000));
         interp.UserParams.Put("MaxExecStack", new PsInt(ExecutionStack.MaxDepth));
         interp.UserParams.Put("JobName", new PsString([]));
+        // PLRM の標準のパラメータ（値は Ghostscript 10 の既定と同じ。記録するだけで動作には影響しない）。
+        // Acrobat の出力は currentsystemparams /MaxPatternCache get のように、無いとエラーになる読み方をする
+        foreach (var (key, value) in new (string, PsObject)[]
+        {
+            ("MaxFontItem", new PsInt(10000)), ("MinFontCompress", new PsInt(1000)), ("MaxUPathItem", new PsInt(0)),
+            ("MaxFormItem", new PsInt(100000)), ("MaxPatternItem", new PsInt(20000)), ("MaxScreenItem", new PsInt(48000)),
+            ("MaxSuperScreen", new PsInt(1016)), ("MinScreenLevels", new PsInt(1)), ("MaxLocalVM", new PsInt(int.MaxValue)),
+            ("VMReclaim", new PsInt(0)), ("VMThreshold", new PsInt(8000000)), ("AccurateScreens", PsBool.False),
+            ("HalftoneMode", new PsInt(0)), ("IdiomRecognition", PsBool.True), ("JobTimeout", new PsInt(0)), ("WaitTimeout", new PsInt(0)),
+        })
+        {
+            interp.UserParams.Put(key, value);
+        }
+
+        foreach (var (key, value) in new (string, PsObject)[]
+        {
+            ("BuildTime", new PsInt(0)), ("ByteOrder", PsBool.Of(BitConverter.IsLittleEndian)), ("RealFormat", new PsString("IEEE"u8.ToArray())),
+            ("Revision", new PsInt(1)), ("PrinterName", new PsString("PSiSharp"u8.ToArray())), ("PageCount", new PsInt(0)),
+            ("RamSize", new PsInt(4194304)), ("JobTimeout", new PsInt(0)), ("WaitTimeout", new PsInt(40)),
+            ("MaxFontCache", new PsInt(1000000)), ("CurFontCache", new PsInt(0)), ("MaxFormCache", new PsInt(100000)), ("CurFormCache", new PsInt(0)),
+            ("MaxPatternCache", new PsInt(100000)), ("CurPatternCache", new PsInt(0)), ("MaxUPathCache", new PsInt(300000)), ("CurUPathCache", new PsInt(0)),
+            ("MaxOutlineCache", new PsInt(65000)), ("CurOutlineCache", new PsInt(0)), ("MaxScreenStorage", new PsInt(84000)), ("CurScreenStorage", new PsInt(0)),
+            ("MaxDisplayList", new PsInt(140000)), ("CurDisplayList", new PsInt(0)), ("MaxSourceList", new PsInt(25000)), ("CurSourceList", new PsInt(0)),
+            ("MaxDisplayAndSourceList", new PsInt(160000)), ("MaxImageBuffer", new PsInt(524288)), ("MaxGlobalVM", new PsInt(int.MaxValue)),
+        })
+        {
+            interp.SystemParams.Put(key, value);
+        }
 
         // ---- その他 ----
         interp.RegisterOperator("internaldict", 1, InternalDict);

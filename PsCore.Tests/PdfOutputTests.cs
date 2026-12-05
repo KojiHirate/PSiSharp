@@ -51,7 +51,7 @@ public sealed class PdfOutputTests : IDisposable
     [Fact]
     public void OnePdfPerPageWithPlaceholder()
     {
-        Assert.Equal(0, Run(ThreePages, "{dir}/p{D2}.pdf").Code);
+        Assert.Equal(0, Run(ThreePages, "{dir}/p%02d.pdf").Code);
         Assert.Equal(["p01.pdf", "p02.pdf", "p03.pdf"], Directory.GetFiles(directory, "*.pdf").Select(Path.GetFileName).Order(StringComparer.Ordinal));
         Assert.Single(MediaBoxes(Pdf("p02.pdf")));
     }
@@ -265,7 +265,7 @@ public sealed class PdfOutputTests : IDisposable
         Assert.Equal(["595x842", "595x842", "595x842"], MediaBoxes(Pdf("fixed.pdf")));
 
         // PNG は自動では回さない（Ghostscript の画像出力と同じ）
-        Run(source, "{dir}/p{}.png");
+        Run(source, "{dir}/p%d.png");
         using var png = SkiaSharp.SKBitmap.Decode(Path.Combine(directory, "p1.png"));
         Assert.Equal((595, 842), (png.Width, png.Height));
     }

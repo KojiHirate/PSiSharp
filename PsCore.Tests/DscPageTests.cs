@@ -198,11 +198,11 @@ public sealed class DscPageTests : IDisposable
 
         // 指定が無ければ DSC の向きでは回さない
         var plain = new StringWriter();
-        Assert.Equal(Converter.ExitOk, Converter.Run([input, Path.Combine(directory, "n{D}.png")], plain, new StringWriter()));
+        Assert.Equal(Converter.ExitOk, Converter.Run([input, Path.Combine(directory, "n%d.png")], plain, new StringWriter()));
         Assert.Contains("n2.png: 595x842 px (595x842 pt at 72 dpi)\n", plain.ToString().Replace("\r\n", "\n"));
 
         var stdout = new StringWriter();
-        Assert.Equal(Converter.ExitOk, Converter.Run([input, Path.Combine(directory, "p{D}.png"), "--orientation", "auto"], stdout, new StringWriter()));
+        Assert.Equal(Converter.ExitOk, Converter.Run([input, Path.Combine(directory, "p%d.png"), "--orientation", "auto"], stdout, new StringWriter()));
         Assert.Contains("p1.png: 595x842 px", stdout.ToString());
         Assert.Contains("p2.png: 842x595 px (842x595 pt at 72 dpi) landscape", stdout.ToString());
         Assert.Contains("p3.png: 842x595 px (842x595 pt at 72 dpi) seascape", stdout.ToString());
@@ -218,7 +218,7 @@ public sealed class DscPageTests : IDisposable
         }
 
         // SVG もページごとに回す
-        Assert.Equal(Converter.ExitOk, Converter.Run([input, Path.Combine(directory, "s{D}.svg"), "--orientation", "auto"], new StringWriter(), new StringWriter()));
+        Assert.Equal(Converter.ExitOk, Converter.Run([input, Path.Combine(directory, "s%d.svg"), "--orientation", "auto"], new StringWriter(), new StringWriter()));
         Assert.Equal("595pt", (string?)XDocument.Load(Path.Combine(directory, "s1.svg")).Root!.Attribute("width"));
         Assert.Equal("842pt", (string?)XDocument.Load(Path.Combine(directory, "s2.svg")).Root!.Attribute("width"));
         Assert.Equal("842pt", (string?)XDocument.Load(Path.Combine(directory, "s3.svg")).Root!.Attribute("width"));

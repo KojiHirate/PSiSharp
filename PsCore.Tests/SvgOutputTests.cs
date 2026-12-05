@@ -209,7 +209,7 @@ public partial class SvgOutputTests : IDisposable
     [Theory]
     [InlineData("out.svg", true)]
     [InlineData("OUT.SVG", true)]
-    [InlineData("page{D4}.svg", true)]
+    [InlineData("page%04d.svg", true)]
     [InlineData("out.png", false)]
     [InlineData("out.svg.png", false)]
     public void SvgIsChosenByExtension(string output, bool expected)
@@ -238,7 +238,7 @@ public partial class SvgOutputTests : IDisposable
             1 0 0 setrgbcolor 0 0 30 40 rectfill showpage
             0 0 1 setrgbcolor 30 0 30 40 rectfill copypage
             0 0 0 setrgbcolor 0 0 10 10 rectfill showpage
-            """), Path.Combine(directory, "page{D4}.svg"));
+            """), Path.Combine(directory, "page%04d.svg"));
 
         Assert.Equal(Converter.ExitOk, code);
         var page1 = Path.Combine(directory, "page0001.svg");

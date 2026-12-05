@@ -19,9 +19,12 @@ public sealed record CliOptions(string InputPath, string OutputPath, double? Wid
           出力ファイルの拡張子が .svg なら SVG、.pdf なら PDF（どちらもベクター。文字はグリフの輪郭として出力）、それ以外は PNG。
           PDF は全ページを 1 つのファイルに 1 ページずつ書く（showpage ごとに 1 ページ）。
 
-          <output.png> に {D4} / {0000} などページ番号の書式を書くと、1 ページごとに 1 ファイルを出力する
-          （例: page{D4}.png → page0001.png, page0002.png, ...。{} は桁揃えなし、{{ }} は波かっこそのもの）。
+          <output.png> に %d / %04d などページ番号の書式を書くと、1 ページごとに 1 ファイルを出力する（Ghostscript と同じ書き方。
+          例: page%04d.png → page0001.png, page0002.png, ...。%d は桁揃えなし）。% そのものは %% と書く
+          （バッチファイルの中では、どの % も 2 つ重ねて書く: page%%04d.png）。
           書式が無ければ全ページを 1 枚に描き重ねて出力する（PDF は全ページを 1 つのファイルに）。
+
+          値を取るオプションは「--dpi 300」でも「--dpi=300」でもよい（= の前後に空白は入れない）。オプションはファイル名の前にも後にも書ける。
 
           --width, --height  ページサイズ（pt, 1pt = 1/72 inch）。省略時は DSC コメントから決める（EPS は %%BoundingBox、
                              それ以外は %%DocumentMedia / %%DocumentPaperSizes / %%PaperSize の用紙、無ければ %%BoundingBox）。
@@ -64,7 +67,7 @@ public sealed record CliOptions(string InputPath, string OutputPath, double? Wid
     /// <summary>--license-text（ライセンスの全文）。</summary>
     public bool ShowLicenseText { get; init; }
 
-    /// <summary>出力ファイル名（ページ番号のプレースホルダー <c>{D4}</c> などを含められる）。</summary>
+    /// <summary>出力ファイル名（ページ番号の書式 <c>%04d</c> などを含められる）。</summary>
     public OutputPathPattern OutputPattern { get; init; } = OutputPathPattern.Parse("out.png");
 
     /// <summary>--first-page（出力する最初のページ。1 始まり。既定 1）。</summary>

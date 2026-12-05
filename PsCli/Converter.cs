@@ -290,7 +290,7 @@ public static class Converter
         // 出力するページの範囲（--first-page / --last-page）。範囲の外のページも解釈はする（Ghostscript の -dFirstPage / -dLastPage と同じ）
         bool InRange(int number) => number >= options.FirstPage && number <= options.LastPage;
         var outputNumber = 0;   // ファイル名の番号は出力した順に 1 から（Ghostscript と同じ）
-        string PagePath(int number) => pattern.HasPagePlaceholder ? pattern.Format(number) : pattern.Pattern;
+        string PagePath(int number) => pattern.Format(number);
 
         // 1 枚に描き重ねる出力の回し方（文書の向き。setpagedevice で大きさが変わっていればその大きさで判定する）
         PageRotation OverlayRotation()
@@ -354,7 +354,7 @@ public static class Converter
 
                 if (number == options.LastPage && !overlaySaved)
                 {
-                    Save(pattern.Pattern, partial: false, OverlayRotation());
+                    Save(PagePath(1), partial: false, OverlayRotation());
                     overlaySaved = true;
                 }
             };
@@ -381,7 +381,7 @@ public static class Converter
                 var reached = interp.PagesShown == 0 ? InRange(1) : options.FirstPage <= interp.PagesShown;
                 if (!overlaySaved && reached)
                 {
-                    Save(pattern.Pattern, partial: exitCode != ExitOk, OverlayRotation());
+                    Save(PagePath(1), partial: exitCode != ExitOk, OverlayRotation());
                 }
             }
             else if (exitCode != ExitOk)
@@ -408,7 +408,7 @@ public static class Converter
             if (pdfDocument is not null)
             {
                 pdfDocument.Close();
-                stdout.WriteLine($"{pattern.Pattern}: PDF {pdfDocument.PageCount} page(s)" + (exitCode != ExitOk ? " [partial: PostScript error]" : ""));
+                stdout.WriteLine($"{PagePath(1)}: PDF {pdfDocument.PageCount} page(s)" + (exitCode != ExitOk ? " [partial: PostScript error]" : ""));
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

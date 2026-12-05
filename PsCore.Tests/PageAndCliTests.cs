@@ -116,7 +116,44 @@ public class CliTests : IDisposable
         Assert.True(CliOptions.Parse(["--help"]).ShowHelp);
     }
 
+    /// <summary>値を取るオプションはすべて「--名前 値」でも「--名前=値」でも書ける（GUI などは 1 つの引数で渡せる）。</summary>
+    [Fact]
+    public void EveryOptionValueCanBeWrittenWithEquals()
+    {
+        var parent = Directory.CreateTempSubdirectory("psisharp-cli-").FullName;
+        try
+        {
+            // 空白・日本語・= を含む値（最初の = だけで分ける）
+            var dir = Directory.CreateDirectory(Path.Combine(parent, "a=b 日本語")).FullName;
+            (string Name, string Value)[] values =
+            [
+                ("--width", "300.5"), ("--height", "400"), ("--dpi", "300"), ("--cidfmap", Path.Combine(dir, "cidfmap")), ("--cmap-dir", dir),
+                ("--orientation", "seascape"), ("--first-page", "2"), ("--last-page", "5"), ("--output-encoding", "euc-jp"),
+                ("--allow-file-read", dir), ("--allow-file-write", dir),
+            ];
+            var separate = CliOptions.Parse(["in.ps", "out.png", .. values.SelectMany(v => new[] { v.Name, v.Value })]);
+            var joined = CliOptions.Parse([.. values.Select(v => $"{v.Name}={v.Value}"), "in.ps", "out.png"]);
+            foreach (var o in new[] { separate, joined })
+            {
+                Assert.Equal(("in.ps", "out.png", 300.5, 400.0, 300.0), (o.InputPath, o.OutputPath, o.Width, o.Height, o.Dpi));
+                Assert.Equal((2, 5, PsCore.Lexer.DscOrientation.Seascape), (o.FirstPage, o.LastPage, o.Orientation));
+                Assert.Equal(Path.Combine(dir, "cidfmap"), o.CidFontMapPath);
+                Assert.Equal(51932, o.OutputEncoding!.CodePage);
+                Assert.Equal([dir], o.CMapDirectories);
+                Assert.Equal([dir], o.FileReadDirectories);
+                Assert.Equal([dir], o.FileWriteDirectories);
+            }
+        }
+        finally
+        {
+            Directory.Delete(parent, recursive: true);
+        }
+    }
+
     [Theory]
+    [InlineData("in.ps", "out.png", "--dpi=")]
+    [InlineData("in.ps", "out.png", "--dpi=abc")]
+    [InlineData("in.ps", "out.png", "--bogus=1")]
     [InlineData("in.ps")]
     [InlineData("in.ps", "out.png", "extra")]
     [InlineData("in.ps", "out.png", "--width")]

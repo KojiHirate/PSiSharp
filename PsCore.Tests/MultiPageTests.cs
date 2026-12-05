@@ -1,4 +1,4 @@
-using PsCli;
+﻿using PsCli;
 using PsCore.Engine;
 using PsCore.Graphics;
 using SkiaSharp;
@@ -80,23 +80,18 @@ public class PageOutputTests
 public class OutputPathPatternTests
 {
     [Theory]
-    [InlineData("out{D4}.png", 1, "out0001.png")]
-    [InlineData("out{0000}.png", 12, "out0012.png")]
-    [InlineData("out{D4}.png", 12345, "out12345.png")]
-    [InlineData("p{}.png", 3, "p3.png")]
-    [InlineData("p{D}.png", 3, "p3.png")]
-    [InlineData("p-{D2}.png", 7, "p-07.png")]
-    [InlineData("{D2}/page{D3}.png", 5, "05/page005.png")]
-    [InlineData("{{lit}}{D2}.png", 3, "{lit}03.png")]
-    [InlineData("doc_{000}_v2.png", 42, "doc_042_v2.png")]
-    // # は「その桁に数字があれば出す」、0 は「無ければ 0 で埋める」（.NET のカスタム数値書式）
-    [InlineData("p{###0}.png", 1, "p1.png")]
-    [InlineData("p{###0}.png", 12, "p12.png")]
-    [InlineData("p{###0}.png", 12345, "p12345.png")]
-    [InlineData("p{##00}.png", 1, "p01.png")]
-    [InlineData("p{##00}.png", 123, "p123.png")]
-    [InlineData("p{#,##0}.png", 12345, "p12,345.png")]
-    public void PlaceholdersBecomePageNumbers(string pattern, int page, string expected)
+    [InlineData("out%04d.png", 1, "out0001.png")]
+    [InlineData("out%04d.png", 12345, "out12345.png")]   // 桁数を超えたらそのまま
+    [InlineData("p%d.png", 3, "p3.png")]
+    [InlineData("p-%02d.png", 7, "p-07.png")]
+    [InlineData("p%4d.png", 7, "p   7.png")]             // 0 を付けなければ空白で埋める（C の printf・Ghostscript と同じ）
+    [InlineData("p%00d.png", 7, "p7.png")]
+    [InlineData("p%012d.png", 1, "p000000000001.png")]
+    [InlineData("%02d/page%03d.png", 5, "05/page005.png")]
+    [InlineData("a%%b%d.png", 3, "a%b3.png")]
+    [InlineData("%%%d.png", 3, "%3.png")]
+    [InlineData("{D4}%02d.png", 3, "{D4}03.png")]        // 波かっこは普通の文字
+    public void PageNumberFormatsBecomePageNumbers(string pattern, int page, string expected)
     {
         var p = OutputPathPattern.Parse(pattern);
         Assert.True(p.HasPagePlaceholder);
@@ -104,26 +99,36 @@ public class OutputPathPatternTests
     }
 
     [Theory]
-    [InlineData("out.png")]
-    [InlineData("out{{x}}.png")]
-    public void WithoutPlaceholderOutputIsSingleFile(string pattern)
+    [InlineData("out.png", "out.png")]
+    [InlineData("a%%b.png", "a%b.png")]
+    [InlineData("out%%d.png", "out%d.png")]
+    [InlineData("out{D4}.png", "out{D4}.png")]
+    [InlineData("a}b{c.png", "a}b{c.png")]
+    public void WithoutPageNumberOutputIsSingleFile(string pattern, string fileName)
     {
-        Assert.False(OutputPathPattern.Parse(pattern).HasPagePlaceholder);
+        var p = OutputPathPattern.Parse(pattern);
+        Assert.False(p.HasPagePlaceholder);
+        Assert.Equal(fileName, p.Format(1));
     }
 
     [Theory]
-    [InlineData("out{D4.png", "missing '}'")]
-    [InlineData("out}.png", "unmatched '}'")]
-    [InlineData("out{Q}.png", "invalid page number format")]
-    [InlineData("out{0/0}.png", "not allowed in file names")]
-    public void InvalidPatternsAreUsageErrors(string pattern, string message)
+    [InlineData("out%.png")]
+    [InlineData("out%04.png")]      // d を忘れた
+    [InlineData("out%s.png")]
+    [InlineData("out%-4d.png")]
+    [InlineData("50% off.png")]
+    [InlineData("out%D.png")]
+    [InlineData("out%０4d.png")]     // 全角の数字
+    [InlineData("out%")]
+    [InlineData("out%%%")]
+    [InlineData("out%099d.png")]    // 桁数が大きすぎる
+    public void InvalidPatternsAreUsageErrors(string pattern)
     {
         var ex = Assert.Throws<CliUsageException>(() => OutputPathPattern.Parse(pattern));
-        Assert.Contains(message, ex.Message);
+        Assert.Contains("invalid output file name", ex.Message);
         Assert.Equal(Converter.ExitUsage, Converter.Run(["in.ps", pattern], new StringWriter(), new StringWriter()));
     }
 }
-
 public class MultiPageCliTests : IDisposable
 {
     private static readonly SKColor Red = new(255, 0, 0);
@@ -164,9 +169,8 @@ public class MultiPageCliTests : IDisposable
         """;
 
     [Theory]
-    [InlineData("page{D4}.png", new[] { "page0001.png", "page0002.png", "page0003.png" })]
-    [InlineData("page{0000}.png", new[] { "page0001.png", "page0002.png", "page0003.png" })]
-    [InlineData("p{}.png", new[] { "p1.png", "p2.png", "p3.png" })]
+    [InlineData("page%04d.png", new[] { "page0001.png", "page0002.png", "page0003.png" })]
+    [InlineData("p%d.png", new[] { "p1.png", "p2.png", "p3.png" })]
     public void WritesOneFilePerPage(string pattern, string[] expectedFiles)
     {
         var (code, stdout, stderr) = Run(Input(ThreePages), Path.Combine(directory, pattern));
@@ -182,7 +186,7 @@ public class MultiPageCliTests : IDisposable
     public void FileWithoutShowpageIsWrittenAsPageOne()
     {
         // EPS など showpage の無いファイル
-        var (code, _, _) = Run(Input("1 0 0 setrgbcolor 0 0 50 50 rectfill"), Path.Combine(directory, "page{D4}.png"));
+        var (code, _, _) = Run(Input("1 0 0 setrgbcolor 0 0 50 50 rectfill"), Path.Combine(directory, "page%04d.png"));
         Assert.Equal(Converter.ExitOk, code);
         Assert.Equal(["page0001.png"], OutputFiles());
         Assert.Equal(Red, CenterOf("page0001.png"));
@@ -192,7 +196,7 @@ public class MultiPageCliTests : IDisposable
     public void DrawingAfterLastShowpageIsDiscarded()
     {
         var (code, _, _) = Run(Input("1 0 0 setrgbcolor 0 0 50 50 rectfill showpage 0 0 1 setrgbcolor 0 0 50 50 rectfill"),
-            Path.Combine(directory, "page{D4}.png"));
+            Path.Combine(directory, "page%04d.png"));
         Assert.Equal(Converter.ExitOk, code);
         Assert.Equal(["page0001.png"], OutputFiles());
     }
@@ -203,7 +207,7 @@ public class MultiPageCliTests : IDisposable
         var (code, _, _) = Run(Input("""
             1 0 0 setrgbcolor 0 0 25 50 rectfill copypage
             0 0 1 setrgbcolor 25 0 25 50 rectfill showpage
-            """), Path.Combine(directory, "page{D2}.png"));
+            """), Path.Combine(directory, "page%02d.png"));
 
         Assert.Equal(Converter.ExitOk, code);
         Assert.Equal(["page01.png", "page02.png"], OutputFiles());
@@ -218,7 +222,7 @@ public class MultiPageCliTests : IDisposable
         var (code, stdout, stderr) = Run(Input("""
             1 0 0 setrgbcolor 0 0 50 50 rectfill showpage
             0 1 0 setrgbcolor 0 0 50 50 rectfill nosuchoperator
-            """), Path.Combine(directory, "page{D4}.png"));
+            """), Path.Combine(directory, "page%04d.png"));
 
         Assert.Equal(Converter.ExitPostScriptError, code);
         Assert.Contains("nosuchoperator", stderr);
@@ -230,9 +234,24 @@ public class MultiPageCliTests : IDisposable
     [Fact]
     public void PlaceholderCanCreateDirectories()
     {
-        var (code, _, _) = Run(Input(ThreePages), Path.Combine(directory, "pages{D2}", "out.png"));
+        var (code, _, _) = Run(Input(ThreePages), Path.Combine(directory, "pages%02d", "out.png"));
         Assert.Equal(Converter.ExitOk, code);
         Assert.True(File.Exists(Path.Combine(directory, "pages03", "out.png")));
+    }
+
+    [Theory]
+    [InlineData("100%%.png", "100%.png")]
+    [InlineData("a{D4}.png", "a{D4}.png")]
+    [InlineData("100%%.svg", "100%.svg")]
+    [InlineData("100%%.pdf", "100%.pdf")]
+    public void EscapedPercentIsWrittenAsOnePercent(string pattern, string fileName)
+    {
+        var (code, stdout, _) = Run(Input(ThreePages), Path.Combine(directory, pattern));
+        Assert.Equal(Converter.ExitOk, code);
+        Assert.True(File.Exists(Path.Combine(directory, fileName)));
+        Assert.Contains(fileName + ":", stdout);
+        Assert.DoesNotContain("%%", stdout);
+        Assert.Equal(2, Directory.GetFiles(directory).Length);   // 入力と出力 1 つ
     }
 
     [Fact]

@@ -200,13 +200,13 @@ public class PageDeviceTests
             """);
         var directory = Path.GetDirectoryName(input)!;
         using var stdout = new StringWriter();
-        Assert.Equal(0, Converter.Run([input, Path.Combine(directory, "p{D}.png")], stdout, TextWriter.Null));
+        Assert.Equal(0, Converter.Run([input, Path.Combine(directory, "p%d.png")], stdout, TextWriter.Null));
         Assert.Equal((595, 842), PngSize(Path.Combine(directory, "p1.png")));
         // 2 ページ目は横長の用紙。もう横長なので Landscape でも回さない
         Assert.Equal((842, 595), PngSize(Path.Combine(directory, "p2.png")));
         Assert.Contains("p2.png: 842x595 px (842x595 pt at 72 dpi)", stdout.ToString());
 
-        Assert.Equal(0, Converter.Run([input, Path.Combine(directory, "s{D}.svg")], TextWriter.Null, TextWriter.Null));
+        Assert.Equal(0, Converter.Run([input, Path.Combine(directory, "s%d.svg")], TextWriter.Null, TextWriter.Null));
         Assert.Contains("width=\"842pt\"", File.ReadAllText(Path.Combine(directory, "s2.svg")));
     }
 

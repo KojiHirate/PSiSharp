@@ -1,4 +1,4 @@
-using PsCli;
+﻿using PsCli;
 using SkiaSharp;
 
 namespace PsCore.Tests;
@@ -39,7 +39,7 @@ public sealed class PageRangeTests : IDisposable
     [Fact]
     public void PerPageOutputNumbersFromOne()
     {
-        var (code, stdout, _) = Run(FivePages, "{dir}/p{}.png", "--width", "100", "--height", "100", "--first-page", "2", "--last-page", "4");
+        var (code, stdout, _) = Run(FivePages, "{dir}/p%d.png", "--width", "100", "--height", "100", "--first-page", "2", "--last-page", "4");
         Assert.Equal(0, code);
         Assert.Equal(["p1.png", "p2.png", "p3.png"], PngFiles());
         Assert.Equal([2], PagesIn("p1.png"));
@@ -66,7 +66,7 @@ public sealed class PageRangeTests : IDisposable
     public void NoPagesInRangeIsNotAnError()
     {
         // Ghostscript と同じく何も出力せずに正常終了する（警告は出す）
-        var (code, _, stderr) = Run(FivePages, "{dir}/p{}.png", "--width", "100", "--height", "100", "--first-page", "9");
+        var (code, _, stderr) = Run(FivePages, "{dir}/p%d.png", "--width", "100", "--height", "100", "--first-page", "9");
         Assert.Equal(0, code);
         Assert.Empty(PngFiles());
         Assert.Contains("no pages in the range", stderr);
@@ -79,9 +79,9 @@ public sealed class PageRangeTests : IDisposable
     public void DocumentWithoutShowpageIsPageOne()
     {
         const string eps = "%!PS\n10 40 10 20 rectfill\n";
-        Assert.Equal(0, Run(eps, "{dir}/e{}.png", "--width", "100", "--height", "100", "--first-page", "1", "--last-page", "1").Code);
+        Assert.Equal(0, Run(eps, "{dir}/e%d.png", "--width", "100", "--height", "100", "--first-page", "1", "--last-page", "1").Code);
         Assert.Equal(["e1.png"], PngFiles());
-        Run(eps, "{dir}/f{}.png", "--width", "100", "--height", "100", "--first-page", "2");
+        Run(eps, "{dir}/f%d.png", "--width", "100", "--height", "100", "--first-page", "2");
         Assert.Equal(["e1.png"], PngFiles());
     }
 
@@ -90,7 +90,7 @@ public sealed class PageRangeTests : IDisposable
     {
         // 3 ページ目の途中でエラー: 範囲が 2〜3 なら 2 ページ目（p1）と途中までの 3 ページ目（p2）
         const string source = "%!PS\n1 1 2 { dup 20 mul 15 sub 40 10 20 rectfill pop showpage } for 45 40 10 20 rectfill nosuchoperator\n";
-        var (code, stdout, _) = Run(source, "{dir}/p{}.png", "--width", "100", "--height", "100", "--first-page", "2", "--last-page", "3");
+        var (code, stdout, _) = Run(source, "{dir}/p%d.png", "--width", "100", "--height", "100", "--first-page", "2", "--last-page", "3");
         Assert.Equal(Converter.ExitPostScriptError, code);
         Assert.Equal(["p1.png", "p2.png"], PngFiles());
         Assert.Contains("p2.png: 100x100 px (100x100 pt at 72 dpi) [partial", stdout);

@@ -24,6 +24,9 @@ public static class ResourceOps
         "IdiomSet", "InkParams", "TrapParams", "OutputDevice", "ControlLanguage", "Localization", "PDL", "HWOptions",
         "Filter", "ColorSpaceFamily", "Emulator", "IODevice", "ColorRenderingType", "FMapType", "FontType", "FormType",
         "HalftoneType", "ImageType", "PatternType", "FunctionType", "ShadingType", "TrappingType",
+        // 新しいカテゴリを作るひな形（PLRM 3.9.2）。Acrobat の出力などは
+        // /Generic /Category findresource dup length dict copy /名前 exch /Category defineresource で独自のカテゴリを作る
+        "Generic",
     ];
 
     public static void Register(PsInterpreter interp)

@@ -137,6 +137,47 @@ public class CompatibilityTests
     }
 
     [Theory]
+    // version / languagelevel / product / revision は systemdict の値（Ghostscript と同じ）。serialnumber はオペレータ
+    [InlineData("systemdict /languagelevel get dup type exch 2 ge", "integertype true")]
+    [InlineData("systemdict /version get type systemdict /product get type systemdict /revision get type", "stringtype stringtype integertype")]
+    [InlineData("/languagelevel load /languagelevel where pop systemdict eq", "3 true")]
+    [InlineData("systemdict /serialnumber get type", "operatortype")]
+    // Acrobat の出力（Adobe CoolType）の書き方
+    [InlineData("/Level2? systemdict /languagelevel known dup { pop systemdict /languagelevel get 2 ge } if def Level2?", "true")]
+    public void ProductInformationIsStoredAsValues(string source, string expected)
+    {
+        Assert.Equal(expected, Ps.Eval(source));
+    }
+
+    [Theory]
+    // Generic カテゴリをひな形にして独自のカテゴリを作る（Acrobat の出力: [/CSA /Gradient /Procedure] { ... } forall）
+    [InlineData("/Generic /Category resourcestatus", "0 -1 true")]
+    [InlineData("""
+        [/CSA /Gradient] { /Generic /Category findresource dup length dict copy /Category defineresource pop } forall
+        /a 5 /CSA defineresource pop /a /CSA findresource /Gradient /Category resourcestatus
+        """, "5 0 -1 true")]
+    [InlineData("""
+        /Generic /Category findresource dup length dict copy dup /InstanceType /dicttype put /MyCat exch /Category defineresource pop
+        /x << /v 1 >> /MyCat defineresource pop /x /MyCat findresource /v get
+        """, "1")]
+    [InlineData("(Gen*) { } 20 string /Category resourceforall count", "(Generic) 1")]
+    public void GenericCategoryDefinesNewCategories(string source, string expected)
+    {
+        Assert.Equal(expected, Ps.Eval(source));
+    }
+
+    [Theory]
+    // PLRM の標準のパラメータ（値は Ghostscript の既定）。Acrobat の出力は無いとエラーになる読み方をする
+    [InlineData("currentsystemparams /MaxPatternCache get", "100000")]
+    [InlineData("currentuserparams /MaxPatternItem get", "20000")]
+    [InlineData("<< /MaxPatternItem currentsystemparams /MaxPatternCache get >> setuserparams currentuserparams /MaxPatternItem get", "100000")]
+    [InlineData("currentsystemparams /RealFormat get currentuserparams /IdiomRecognition get", "(IEEE) true")]
+    public void StandardParametersHaveDefaults(string source, string expected)
+    {
+        Assert.Equal(expected, Ps.Eval(source));
+    }
+
+    [Theory]
     [InlineData("currentscreen pop pop", "60")]
     [InlineData("100 30 { pop } setscreen currentscreen pop", "100 30")]
     [InlineData("{ 1 exch sub } settransfer currenttransfer", "{1 exch sub}")]

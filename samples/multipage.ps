@@ -5,7 +5,7 @@
 %%EndComments
 
 % ページごとに 1 ファイルへ出力する例:
-%   dotnet run --project PsCli -- samples/multipage.ps "out/page{D4}.png"
+%   dotnet run --project PsCli -- samples/multipage.ps out/page%04d.png
 % → out/page0001.png, out/page0002.png, out/page0003.png
 % showpage のたびにページが確定して消去され、グラフィックス状態も初期化される（PLRM どおり）。
 % 各ページは DSC の慣用どおり save ... restore で囲み、ページ内の定義や変更を次のページに持ち越さない。

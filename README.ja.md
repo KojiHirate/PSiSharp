@@ -121,15 +121,24 @@ psicli --help | --license | --license-text
 | `--allow-file-read <dir>` `--allow-file-write <dir>` | PostScript の `file` / `run` などで読み書きできるディレクトリ（複数可） |
 | `--license` `--license-text` | ライセンスの一覧と全文を表示する |
 
+オプションの値は `--dpi 300` でも `--dpi=300` でも書けます。オプションは、ファイル名の前にも後にも書けます。
+
 詳しくは `--help` を見てください。
 
 ### 複数ページ
 
-出力ファイル名にページ番号の書式（`{D4}` など）を書くと、1 ページごとに 1 ファイルを出力します。
+出力ファイル名にページ番号の書式を書くと、1 ページごとに 1 ファイルを出力します。書き方は Ghostscript と同じで、`%d` がページ番号、`%04d` は 4 桁になるように 0 で埋めます。
 
 ```
-dotnet run --project PsCli -- samples/multipage.ps "out/page{D4}.png"   # page0001.png, page0002.png, ...
+dotnet run --project PsCli -- samples/multipage.ps out/page%04d.png     # page0001.png, page0002.png, ...
 dotnet run --project PsCli -- document.ps document.pdf                   # PDF は全ページを 1 ファイルに
+```
+
+出力ファイル名の `%` そのものは `%%` と書きます（それ以外の `%` はエラーになります）。バッチファイルの中では、どの `%` も 2 つ重ねて書きます（`page%%04d.png`）。ほかのプログラムから、ユーザーが選んだパスを渡して `psicli` を起動するときは、パスの中の `%` を `%%` に置き換えてください。
+
+```csharp
+startInfo.ArgumentList.Add(inputPath);
+startInfo.ArgumentList.Add(Path.Combine(outputFolder.Replace("%", "%%"), "page%04d.png"));
 ```
 
 書式が無い PNG・SVG は、全ページを 1 枚に描き重ねて出力します。

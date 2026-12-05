@@ -121,15 +121,24 @@ The output format is chosen by the extension of the output file: `.svg` gives SV
 | `--allow-file-read <dir>` `--allow-file-write <dir>` | Directories that PostScript `file`, `run` and similar operators may read or write (may be repeated). |
 | `--license` `--license-text` | Shows the list of licenses and their full text. |
 
+An option value can be written as `--dpi 300` or `--dpi=300`. Options may come before or after the file names.
+
 See `--help` for details. The help text is in Japanese.
 
 ### Multiple pages
 
-When the output file name contains a page number format such as `{D4}`, each page is written to its own file.
+When the output file name contains a page number format, each page is written to its own file. The format is the same as Ghostscript's: `%d` is the page number, and `%04d` pads it with zeros to 4 digits.
 
 ```
-dotnet run --project PsCli -- samples/multipage.ps "out/page{D4}.png"   # page0001.png, page0002.png, ...
+dotnet run --project PsCli -- samples/multipage.ps out/page%04d.png     # page0001.png, page0002.png, ...
 dotnet run --project PsCli -- document.ps document.pdf                   # PDF: all pages in one file
+```
+
+Write a literal `%` in the output file name as `%%`; any other `%` is an error. In a batch file, double every `%` (`page%%04d.png`). A program that starts `psicli` with a path chosen by the user should replace `%` with `%%` in that path:
+
+```csharp
+startInfo.ArgumentList.Add(inputPath);
+startInfo.ArgumentList.Add(Path.Combine(outputFolder.Replace("%", "%%"), "page%04d.png"));
 ```
 
 Without a page number format, PNG and SVG output draws all pages on top of each other in one image.
