@@ -11,7 +11,7 @@
   <Identity
     Name="KojiHirate.PSiSharp"
     Publisher="CN=93C76F5E-D345-4441-B95C-3E3B7DD77F93"
-    Version="0.9.2.0" />
+    Version="0.9.3.0" />
 
   <Properties>
     <DisplayName>PSiSharp</DisplayName>
