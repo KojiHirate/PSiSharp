@@ -8,7 +8,7 @@ PostScriptコードをパース・実行し、結果を `SKBitmap` または PNG
 
 - ソリューション: `PSiSharp.slnx`（XML 形式のソリューション。新しめの .NET SDK / Visual Studio 2022 17.13+ が必要）
 - 全プロジェクトとも `net10.0`、`ImplicitUsings` / `Nullable` 有効。
-- 依存: **SkiaSharp 4.157.0** と **SkiaSharp.HarfBuzz 4.157.0**（HarfBuzzSharp 14.4、縦書きの整形に使用）。ネイティブライブラリは Windows / macOS 用が同梱、Linux 用は `SkiaSharp.NativeAssets.Linux 4.157.0` と `HarfBuzzSharp.NativeAssets.Linux 14.4.0.200` で追加済み（x64 / arm64 / arm / musl など）。バージョンは SkiaSharp と HarfBuzzSharp それぞれで揃えること。
+- 依存: **SkiaSharp 4.159.0** と **SkiaSharp.HarfBuzz 4.159.0**（HarfBuzzSharp 15.0、縦書きの整形に使用）。ネイティブライブラリは Windows / macOS 用が同梱、Linux 用は `SkiaSharp.NativeAssets.Linux 4.159.0` と `HarfBuzzSharp.NativeAssets.Linux 15.0.0.100` で追加済み（x64 / arm64 / arm / musl など）。バージョンは SkiaSharp と HarfBuzzSharp それぞれで揃えること。
   - Linux 版 SkiaSharp は `NoDependencies` ではない方を使う（fontconfig で OS のフォントを探すため。`findfont` が OS のフォントに依存している）。実行環境には `libfontconfig1` とフォント（日本語なら `fonts-noto-cjk` など。`FontResolver` の候補に Noto / IPA フォントが入っている）が必要。
   - Linux 向けの発行: `dotnet publish PsCli -c Release -r linux-x64 --self-contained false`（出力に `libSkiaSharp.so` と `libHarfBuzzSharp.so` が含まれる）。
   - **Linux の配布物**: `dotnet run tools/pack-linux.cs`（.NET 10 のファイルベースのアプリ。引数で `linux-x64` などを指定、既定は linux-x64 と linux-arm64）。自己完結・単一ファイルで発行して `PsCli/bin/Release/net10.0/publish/psisharp-linux-<arch>.tar.gz` を作る。Windows の tar は権限を記録できず `psicli` に実行の権限が付かないので、`System.Formats.Tar` で書く（psicli 755、ほかのファイル 644、フォルダ 755）。
@@ -172,7 +172,7 @@ PostScriptコードをパース・実行し、結果を `SKBitmap` または PNG
 - `PsCli/` (Console App - PsCore を参照)
   - 実行ファイルの名前は **`psicli`**（`AssemblyName`。プロジェクト名・フォルダ・名前空間は `PsCli` のまま。出力は `psicli.exe` / `psicli.dll` / `psicli.deps.json`。`LicenseTests` は `psicli.deps.json` を読む）。
   - MSIX（`PSiSharp.Package/Package.appxmanifest`）はコンソールのアプリ（`desktop4:Subsystem="console"`）で、実行エイリアス `psicli.exe`（`uap5:AppExecutionAlias`）を登録する。拡張の中では `$targetnametoken$` が置き換わらないので、`Executable="PsCli\psicli.exe"`（パッケージの中の実際の場所）と書く。最低の Windows の版はパッケージプロジェクトの `TargetPlatformMinVersion`（今は 10.0.20348 = Windows 11 以降）がマニフェストより優先される。パッケージは Visual Studio の MSBuild でビルドできる（コマンドラインなら先に `dotnet restore PsCli -r win-x64`、MSBuild は `/restore` なしで）。
-  - 版は `PsCli.csproj` の `<Version>`（今は 0.9.1）。MSIX の Identity の Version と合わせる（`ReleaseTests` が確かめる。`--license` の 1 行目にも出る）。
+  - 版は `PsCli.csproj` の `<Version>`（今は 1.0.0）。MSIX の Identity の Version と合わせる（`ReleaseTests` が確かめる。`--license` の 1 行目にも出る）。
   - `StartMenuLaunch.cs`: 引数なしで、コンソールのウィンドウを使っているのが psicli だけ（Windows の `GetConsoleProcessList` が 1。スタートメニュー・エクスプローラーから起動）なら、英語と日本語の案内と使い方を出してキーを待つ（ウィンドウがすぐ閉じてストアの審査で「起動しない」とされないように）。ターミナル・リダイレクト・引数ありでは何もしない。
   - `CliOptions.cs`（引数解析。値を取るオプションは「--名前 値」と「--名前=値」の両方＝ `SplitOption` が最初の `=` で分ける）、`OutputPathPattern.cs`（出力ファイル名のページ番号書式）、`Converter.cs`（変換処理。テストから `Converter.Run` を直接呼ぶ）。
 

@@ -50,6 +50,7 @@ PSiSharp はコマンドラインのツールです。スタートメニュー�
    ```
    sudo apt install libfontconfig1 fonts-noto-cjk
    ```
+   Oracle Linux9 の場合は google-noto-sans-cjk-ttc-fonts google-noto-serif-cjk-ttc-fonts がすでにインストールされています。
 
 3. 展開して `psicli` を実行します。
 

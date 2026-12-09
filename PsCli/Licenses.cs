@@ -17,15 +17,15 @@ public static class Licenses
     /// </summary>
     public static IReadOnlyList<Package> Packages { get; } =
     [
-        new("SkiaSharp", "4.157.0", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
-        new("SkiaSharp.HarfBuzz", "4.157.0", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
-        new("SkiaSharp.NativeAssets.Win32", "4.157.0", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
-        new("SkiaSharp.NativeAssets.macOS", "4.157.0", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
-        new("SkiaSharp.NativeAssets.Linux", "4.157.0", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
-        new("HarfBuzzSharp", "14.4.0.200", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
-        new("HarfBuzzSharp.NativeAssets.Win32", "14.4.0.200", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
-        new("HarfBuzzSharp.NativeAssets.macOS", "14.4.0.200", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
-        new("HarfBuzzSharp.NativeAssets.Linux", "14.4.0.200", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
+        new("SkiaSharp", "4.159.0", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
+        new("SkiaSharp.HarfBuzz", "4.159.0", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
+        new("SkiaSharp.NativeAssets.Win32", "4.159.0", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
+        new("SkiaSharp.NativeAssets.macOS", "4.159.0", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
+        new("SkiaSharp.NativeAssets.Linux", "4.159.0", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
+        new("HarfBuzzSharp", "15.0.0.100", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
+        new("HarfBuzzSharp.NativeAssets.Win32", "15.0.0.100", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
+        new("HarfBuzzSharp.NativeAssets.macOS", "15.0.0.100", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
+        new("HarfBuzzSharp.NativeAssets.Linux", "15.0.0.100", "MIT", "Copyright (c) 2015-2016 Xamarin, Inc. / Copyright (c) 2017-2018 Microsoft Corporation.", "https://github.com/mono/SkiaSharp"),
     ];
 
     /// <summary>埋め込んだテキスト（LICENSE / NOTICE / SkiaSharp-LICENSE.txt / THIRD-PARTY-NOTICES.txt）。</summary>

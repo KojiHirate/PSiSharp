@@ -50,6 +50,7 @@ To uninstall, use **Settings → Apps → Installed apps**.
    ```
    sudo apt install libfontconfig1 fonts-noto-cjk
    ```
+   In Oracle Linux 9, `google-noto-sans-cjk-ttc-fonts` and `google-noto-serif-cjk-ttc-fonts` are already installed.
 
 3. Extract the archive and run `psicli`:
 
