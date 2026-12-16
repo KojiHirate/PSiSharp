@@ -30,7 +30,7 @@ dotnet run --project PsCli -- samples/sample.ps sample.png
 
 ### Windows (Microsoft Store)
 
-1. Install **PSiSharp** from the Microsoft Store (search for "PSiSharp"). It runs on Windows 11 (x64).
+1. Install **PSiSharp** from the Microsoft Store (ms-windows-store://pdp/?productid=9P3JWT9XKXPB). It runs on Windows 11 (x64).
 2. Open a **new** Command Prompt or PowerShell window and check that the command works:
 
    ```
@@ -113,6 +113,8 @@ The output format is chosen by the extension of the output file: `.svg` gives SV
 |---|---|
 | `--width <pt>` `--height <pt>` | Page size (1 pt = 1/72 inch). By default it comes from the DSC comments (`%%BoundingBox`, `%%DocumentMedia` and so on) or from the program's `setpagedevice`, and otherwise A4. |
 | `--dpi <dpi>` | PNG resolution (default 72). |
+| `--png-filter <filters>` | PNG row filters: `none`, `sub`, `up`, `avg`, `paeth` or `all`, or several separated by commas (such as `sub,up`). `none` makes writing faster. Default: the SkiaSharp default (`all`). |
+| `--png-zlib-level <0-9>` | PNG zlib compression level: 1 is fastest, 9 gives the smallest file and 0 stores without compression. Default: the SkiaSharp default (6). |
 | `--orientation <orientation>` | Rotates the output: `portrait`, `landscape`, `seascape`, `upside-down`, or `auto` to follow the DSC comments. Without this option, PDF pages are rotated automatically by the direction of their text. |
 | `--first-page <n>` `--last-page <n>` | Range of pages to output. |
 | `--pdf-text` | Writes PDF text as text instead of outlines, with subset fonts embedded. Files are smaller, and the text can be searched and copied. |

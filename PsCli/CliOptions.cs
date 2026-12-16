@@ -1,4 +1,5 @@
 ﻿using PsCore.Lexer;
+using SkiaSharp;
 using System.Globalization;
 using System.Text;
 
@@ -12,7 +13,7 @@ public sealed record CliOptions(string InputPath, string OutputPath, double? Wid
     public const string Usage = """
         Usage: psicli <input.ps> <output.png|output.svg|output.pdf> [--width <pt>] [--height <pt>] [--dpi <dpi>] [--cidfmap <file>] [--cmap-dir <dir>]...
                      [--orientation portrait|landscape|seascape|upside-down|auto] [--first-page <n>] [--last-page <n>]
-                     [--pdf-text] [--output-encoding <name>]
+                     [--pdf-text] [--png-filter <filters>] [--png-zlib-level <0-9>] [--output-encoding <name>]
                      [--allow-file-read <dir>]... [--allow-file-write <dir>]...
                psicli --help | --license | --license-text
 
@@ -46,6 +47,11 @@ public sealed record CliOptions(string InputPath, string OutputPath, double? Wid
                              フォント（Type 1 / Type 3 / CFF など）の文字は輪郭のまま。文字の取り出しは完全ではない（同じ字形の別の
                              文字になることがある）。PDF 以外の出力では使わない。
           --dpi              PNG の出力解像度（既定 72 = 1pt あたり 1px）。SVG では使わない。
+          --png-filter       PNG の行のフィルター。none（フィルターなし。速い）/ sub / up / avg / paeth /
+                             all。「sub,up」のようにコンマで区切って複数を指定すると、その中から行ごとに選ぶ。
+                             省略時は SkiaSharp の既定（all）。PNG 以外の出力では使わない。
+          --png-zlib-level   PNG の zlib の圧縮レベル 0〜9（1 は速いが大きい、9 は遅いが小さい、0 は圧縮しない）。
+                             省略時は SkiaSharp の既定（6）。PNG 以外の出力では使わない。
           --cidfmap          日本語 CIDFont 名と実体フォントの対応表（既定は環境変数 PSISHARP_CIDFMAP か実行ファイルの隣の cidfmap）。
           --cmap-dir         CMap リソースのファイル（ファイル名 = CMap 名）を探すディレクトリ（複数指定可）。埋め込みの CID フォントを
                              90ms-RKSJ-H などの標準の CMap で使う PostScript に要る（Adobe の cmap-resources・Ghostscript の
@@ -88,6 +94,12 @@ public sealed record CliOptions(string InputPath, string OutputPath, double? Wid
     /// <summary>--pdf-text: PDF の文字を輪郭ではなく文字のまま書く（使った字だけのフォントを埋め込む）。</summary>
     public bool PdfText { get; init; }
 
+    /// <summary>--png-filter: PNG の行のフィルター（null = SkiaSharp の既定）。</summary>
+    public SKPngEncoderFilterFlags? PngFilter { get; init; }
+
+    /// <summary>--png-zlib-level: PNG の zlib の圧縮レベル 0〜9（null = SkiaSharp の既定）。</summary>
+    public int? PngZLibLevel { get; init; }
+
     /// <summary>--cidfmap で指定された cidfmap のパス（省略時は null）。</summary>
     public string? CidFontMapPath { get; init; }
 
@@ -120,6 +132,8 @@ public sealed record CliOptions(string InputPath, string OutputPath, double? Wid
         var cmapDirectories = new List<string>();
         var help = false;
         var pdfText = false;
+        SKPngEncoderFilterFlags? pngFilter = null;
+        int? pngZLibLevel = null;
         var license = false;
         var licenseText = false;
 
@@ -170,6 +184,12 @@ public sealed record CliOptions(string InputPath, string OutputPath, double? Wid
                 case "--pdf-text":
                     pdfText = inlineValue is null ? true : throw new CliUsageException($"{name} takes no value");
                     break;
+                case "--png-filter":
+                    pngFilter = ParsePngFilter(name, inlineValue ?? NextValue(args, ref k, name));
+                    break;
+                case "--png-zlib-level":
+                    pngZLibLevel = ParseZLibLevel(name, inlineValue ?? NextValue(args, ref k, name));
+                    break;
                 case "--cmap-dir":
                     cmapDirectories.Add(ParseDirectory(name, inlineValue ?? NextValue(args, ref k, name)));
                     break;
@@ -217,6 +237,8 @@ public sealed record CliOptions(string InputPath, string OutputPath, double? Wid
             Orientation = forcedOrientation,
             OrientationFromDsc = orientationFromDsc,
             PdfText = pdfText,
+            PngFilter = pngFilter,
+            PngZLibLevel = pngZLibLevel,
             FirstPage = firstPage,
             LastPage = lastPage,
             OutputPattern = OutputPathPattern.Parse(positional[1]),
@@ -231,6 +253,34 @@ public sealed record CliOptions(string InputPath, string OutputPath, double? Wid
         int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var page) && page >= 1
             ? page
             : throw new CliUsageException($"invalid value for {name}: '{value}' (a page number, 1 or more)");
+
+    /// <summary>--png-filter の値: none / sub / up / avg / paeth / all をコンマで区切って並べたもの（大文字小文字は区別しない）。</summary>
+    public static SKPngEncoderFilterFlags ParsePngFilter(string name, string value)
+    {
+        var flags = SKPngEncoderFilterFlags.NoFilters;
+        var parts = value.Split(',');
+        foreach (var part in parts)
+        {
+            flags |= part.Trim().ToLowerInvariant() switch
+            {
+                "none" => SKPngEncoderFilterFlags.None,
+                "sub" => SKPngEncoderFilterFlags.Sub,
+                "up" => SKPngEncoderFilterFlags.Up,
+                "avg" or "average" => SKPngEncoderFilterFlags.Avg,
+                "paeth" => SKPngEncoderFilterFlags.Paeth,
+                "all" => SKPngEncoderFilterFlags.AllFilters,
+                _ => throw new CliUsageException($"invalid value for {name}: '{value}' (none, sub, up, avg, paeth or all; several separated by commas)"),
+            };
+        }
+
+        return flags;
+    }
+
+    /// <summary>--png-zlib-level の値（0〜9 の整数）。</summary>
+    private static int ParseZLibLevel(string name, string value) =>
+        int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var level) && level <= 9
+            ? level
+            : throw new CliUsageException($"invalid value for {name}: '{value}' (an integer from 0 to 9)");
 
     /// <summary>許可するディレクトリ（存在すること。絶対パスにする）。</summary>
     private static string ParseDirectory(string name, string value)

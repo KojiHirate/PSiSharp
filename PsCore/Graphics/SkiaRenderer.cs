@@ -1101,11 +1101,31 @@ public sealed class SkiaRenderer : IDisposable
         return output.ToArray();
     }
 
-    private static byte[] Encode(SKBitmap source)
+    /// <summary>PNG の行のフィルター（null = Skia の既定 = すべてのフィルターから行ごとに選ぶ）。</summary>
+    public SKPngEncoderFilterFlags? PngFilter { get; set; }
+
+    /// <summary>PNG の zlib の圧縮レベル 0〜9（null = Skia の既定 = 6）。</summary>
+    public int? PngZLibLevel
     {
-        using var image = SKImage.FromBitmap(source);
-        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-        return data.ToArray();
+        get;
+        set => field = value is null or (>= 0 and <= 9) ? value : throw new ArgumentOutOfRangeException(nameof(value), "zlib level must be 0 to 9");
+    }
+
+    private byte[] Encode(SKBitmap source)
+    {
+        if (PngFilter is null && PngZLibLevel is null)
+        {
+            using var image = SKImage.FromBitmap(source);
+            using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+            return data.ToArray();
+        }
+
+        // 指定しなかった方は Skia の既定の値
+        var defaults = SKPngEncoderOptions.Default;
+        var options = new SKPngEncoderOptions(PngFilter ?? defaults.FilterFlags, PngZLibLevel ?? defaults.ZLibLevel);
+        using var pixmap = source.PeekPixels();
+        using var encoded = pixmap.Encode(options) ?? throw new InvalidOperationException("PNG encoding failed");
+        return encoded.ToArray();
     }
 
     /// <summary>PostScript を実行して描画したページを返す。呼び出し側で Dispose すること。</summary>

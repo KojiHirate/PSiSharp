@@ -129,7 +129,7 @@ public class CliTests : IDisposable
             [
                 ("--width", "300.5"), ("--height", "400"), ("--dpi", "300"), ("--cidfmap", Path.Combine(dir, "cidfmap")), ("--cmap-dir", dir),
                 ("--orientation", "seascape"), ("--first-page", "2"), ("--last-page", "5"), ("--output-encoding", "euc-jp"),
-                ("--allow-file-read", dir), ("--allow-file-write", dir),
+                ("--allow-file-read", dir), ("--allow-file-write", dir), ("--png-filter", "sub,up"), ("--png-zlib-level", "1"),
             ];
             var separate = CliOptions.Parse(["in.ps", "out.png", .. values.SelectMany(v => new[] { v.Name, v.Value })]);
             var joined = CliOptions.Parse([.. values.Select(v => $"{v.Name}={v.Value}"), "in.ps", "out.png"]);
@@ -142,6 +142,7 @@ public class CliTests : IDisposable
                 Assert.Equal([dir], o.CMapDirectories);
                 Assert.Equal([dir], o.FileReadDirectories);
                 Assert.Equal([dir], o.FileWriteDirectories);
+                Assert.Equal((SkiaSharp.SKPngEncoderFilterFlags.Sub | SkiaSharp.SKPngEncoderFilterFlags.Up, 1), (o.PngFilter, o.PngZLibLevel));
             }
         }
         finally

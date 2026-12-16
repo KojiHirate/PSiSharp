@@ -202,6 +202,8 @@ public static class Converter
             ? SkiaRenderer.CreateVector(page.Width, page.Height, originX: page.OriginX, originY: page.OriginY)
             : new SkiaRenderer(page.Width, page.Height, options.Dpi / 72.0, originX: page.OriginX, originY: page.OriginY);
         renderer.ThinLinesAsHairlines = !pdf;   // PDF は線幅をそのまま書く（Ghostscript の pdfwrite と同じ）
+        renderer.PngFilter = options.PngFilter;           // --png-filter（null = Skia の既定）
+        renderer.PngZLibLevel = options.PngZLibLevel;     // --png-zlib-level（null = Skia の既定）
         if (pdf && options.PdfText)
         {
             renderer.TextAsPaths = false;   // --pdf-text: 文字を文字のまま（PdfWriter が使った字だけのフォントにする）

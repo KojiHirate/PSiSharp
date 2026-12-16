@@ -30,7 +30,7 @@ dotnet run --project PsCli -- samples/sample.ps sample.png
 
 ### Windows（Microsoft Store）
 
-1. Microsoft Store から **PSiSharp** をインストールします（「PSiSharp」で検索）。Windows 11（x64）で動きます。
+1. Microsoft Store から **PSiSharp** をインストールします（ms-windows-store://pdp/?productid=9P3JWT9XKXPB）。Windows 11（x64）で動きます。
 2. コマンドプロンプトか PowerShell を**新しく**開いて、コマンドが使えることを確かめます。
 
    ```
@@ -113,6 +113,8 @@ psicli --help | --license | --license-text
 |---|---|
 | `--width <pt>` `--height <pt>` | ページの大きさ（1 pt = 1/72 inch）。省略すると DSC コメント（`%%BoundingBox` `%%DocumentMedia` など）やプログラムの `setpagedevice` から決め、どれも無ければ A4 |
 | `--dpi <dpi>` | PNG の解像度（既定 72） |
+| `--png-filter <フィルター>` | PNG の行のフィルター。`none` `sub` `up` `avg` `paeth` `all` のどれか、または `sub,up` のようにコンマで区切った組み合わせ。`none` にすると書き出しが速くなる。既定は SkiaSharp の既定（`all`） |
+| `--png-zlib-level <0-9>` | PNG の zlib の圧縮レベル。1 が最も速く、9 が最も小さい。0 は圧縮しない。既定は SkiaSharp の既定（6） |
 | `--orientation <向き>` | 出力を回す（`portrait` `landscape` `seascape` `upside-down`、DSC に従う `auto`）。PDF は指定が無ければ、文字の向きでページごとに自動で回す |
 | `--first-page <n>` `--last-page <n>` | 出力するページの範囲 |
 | `--pdf-text` | PDF の文字を輪郭ではなく文字のまま書く（使った字だけのフォントを埋め込む。ファイルが小さくなり、文字を検索・コピーできる） |
